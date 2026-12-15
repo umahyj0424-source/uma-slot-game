@@ -1,0 +1,204 @@
+'use strict';
+const ATTR=['스피드','스태미나','파워','근성','지능'], PRE=['SPD','STA','POW','GUT','WIS'], ICON=['↗','♥','✊','🔥','✦'], COLORS=['#398ddc','#dc6470','#d89a32','#db6799','#42a67d'];
+// name | icon | tags | text | optional generated-only marker
+const raw=[
+`기본 스피드|↗|BASIC|고유 효과 없음
+당근|🥕|FOOD|소비 시 스피드 +2
+러닝머신|🏃|FACILITY|인접 기본 스피드 +1
+운동화|👟|TOOL|같은 열의 다른 스피드마다 자신의 생산 +1
+스타팅 게이트|🚦|FACILITY|최상단 행에서 자신의 생산 ×3
+스톱워치|⏱|TOOL|인접 기본 스피드 하나 추가 생산
+사쿠라 바쿠신 오|🌸|UMA|가로로 연속된 스피드마다 자신의 생산 +2
+고성능 러닝머신|🏃|FACILITY|인접 스피드 생산 +2
+당근 주스|🧃|FOOD|소비 시 스피드 +8
+직선 주로|🛤|FACILITY|같은 행의 다른 스피드 생산 +1
+스파이크|👟|TOOL|특기 일치 시 인접 시설 하나 추가 생산
+사일런스 스즈카|🍃|UMA|인접 우마무스메가 없으면 자신의 생산 ×3
+트윈 터보|💨|UMA|최초 3회 등장 시 자신의 생산 ×4
+니시노 플라워|🌷|UMA|인접 식물 성장 카운트 +1
+오구리 캡|🍚|UMA,CONSUMER,SCALING|인접 음식 최대 3개 소비, 각각 영구 +1
+타이키 셔틀|🎯|UMA|인접한 스피드 빙고가 있으면 자신의 생산 ×4
+마루젠스키|🏎|UMA|같은 행의 다른 스피드 생산 ×2
+사쿠라 치요노 오|🌺|UMA,SCALING|인접 식물 변환마다 영구 +2
+키타산 블랙|🎆|UMA|인접 스피드 생산 ×2, 기본 스피드는 대신 ×3
+아몬드 아이|💎|UMA|특기 일치 시 인접 스피드 최대 3개 추가 생산`,
+`기본 스태미나|♥|BASIC|고유 효과 없음
+우유|🥛|FOOD|소비자의 기본 생산량 영구 +1
+당근 씨앗|🌱|PLANT|성장 3회마다 당근 2개로 변환
+수영장|🏊|FACILITY|인접 기본 스태미나 생산 +1
+스포츠 드링크|🥤|TOOL|인접 부정적 심볼 하나 제거 후 자신도 소멸
+장거리 훈련|⛰|FACILITY|3회 등장마다 스태미나 +6
+트레이닝 노트|📓|TOOL,SCALING|특기 일치 2회마다 영구 +1
+텃밭|🌿|PLANT,PRODUCER|3회 성장마다 당근 생성
+재능의 씨앗|🌰|PLANT|성장 10회 후 재능의 꽃으로 변환
+재능의 꽃|🌻|PLANT|기본 생산 +5|G
+학생식당|🍽|FACILITY,PRODUCER|3회 등장마다 당근 또는 우유 생성
+은빛 트로피|🏆|TROPHY,SCALING|목표 레이스 달성마다 영구 +2
+메지로 맥퀸|🍰|UMA,SCALING|특기 일치 시 영구 +1
+맨해튼 카페|☕|UMA|최초 등장 제외, 직전 턴 미등장 시 생산 ×4
+슈퍼 크릭|🍼|UMA,SCALING|인접 부정적 심볼 최대 2개 제거, 각각 영구 +2
+라이스 샤워|🌹|UMA|기본 생산 1 이하인 인접 심볼마다 자신의 생산 +3
+세이운 스카이|🎣|UMA,SCALING|외부 생산 강화가 없으면 영구 +1
+메지로 팔머|⛳|UMA|외곽의 다른 스태미나 생산 ×2
+타마모 크로스|⚡|UMA,PRODUCER|인접 음식 최대 2개 복제
+황금 트로피|🏅|TROPHY,SCALING|GⅠ 레이스 승리마다 영구 +5`,
+`기본 파워|✊|BASIC|고유 효과 없음
+샌드백|🥊|FACILITY,BREAKABLE|파괴 시 파워 +10
+웨이트 기구|🏋|FACILITY,BREAKABLE|인접 기본 파워 생산 +2. 파괴 시 파워 +6, 고철 생성
+철구|⚙|FACILITY,BREAKABLE|파괴 시 파워 +6, 고철 생성
+고철|🔩|MATERIAL,BREAKABLE|파괴 시 파워 +3
+주먹밥|🍙|FOOD|소비 시 파워 +4
+훈련 교재|📚|MATERIAL,BREAKABLE|파괴 시 무작위 기본 심볼 2개 생성
+정비 도구|🔧|TOOL,RECYCLER|인접 고철 하나 소비 후 철구 생성. 파괴보다 먼저 처리
+조리실|🍳|FACILITY|인접 당근 2개 소비 후 햄버그 생성
+당근 햄버그|🍔|FOOD|소비 시 모든 스탯 +3
+강화 웨이트|🏋|FACILITY,BREAKABLE|인접 파워 생산 +2. 파괴 시 파워 +15
+카와카미 프린세스|👑|UMA,DESTROY_SYNERGY|인접 파괴 대상이 파괴될 때마다 파워 +5
+히시 아케보노|🍲|UMA|인접 음식 2개 소비 후 특대 정식 생성
+비와 하야히데|🔬|UMA|인접 시설 종류마다 자신의 생산 +2
+젠틸돈나|💪|UMA,DESTROYER,SCALING|인접 파괴 대상 최대 2개 파괴, 각각의 기본 생산량 영구 흡수
+보드카|🏍|UMA,DESTROYER|인접 파괴 대상 하나 파괴, 자신의 생산 ×3
+히시 아마존|🔥|UMA,CONSUMER|인접 음식 하나 소비 시 자신의 생산 ×4
+특대 당근 정식|🍱|FOOD|소비자 영구 +3|G
+나리타 브라이언|🐺|UMA,DESTROYER,SCALING|인접 파괴 대상 최대 3개 파괴, 각각 영구 +2
+킹 헤일로|🎀|UMA|특기 일치 시 인접 기본 하나를 같은 속성 희귀 이상으로 변환`,
+`기본 근성|🔥|BASIC|고유 효과 없음
+피로|🌙|NEGATIVE|인접 심볼 생산 -1|G
+편두통|🌩|NEGATIVE|인접 우마무스메 영구 성장 차단|G
+훈련 실패|💥|NEGATIVE|같은 열의 다른 심볼 생산 절반, 이후 소멸|G
+응원 깃발|🚩|TOOL|인접 기본 근성 생산 +1
+불굴의 의지|🔥|SCALING|인접 부정적 심볼마다 자신의 생산 +3
+하루 우라라|🌸|UMA,SCALING|목표 달성했지만 1착이 아닌 레이스마다 영구 +3
+과훈련|🥵|TOOL|자신의 생산 ×4, 3회 등장마다 피로 생성
+응원 메가폰|📣|TOOL|인접 근성 생산 ×2, 3회 등장 후 소멸
+연습 능숙○|🛡|TOOL,SCALING|인접 훈련 실패 제거, 성공 시 영구 +1
+역경|⚡|TOOL|이번 턴 제거된 부정적 심볼마다 근성 +3
+나이스 네이처|🥉|UMA|같은 열에 근성 정확히 3개면 자신의 생산 ×3
+토카이 테이오|🎵|UMA|지난 등장 이후 훈련 실패 발생 시 자신의 생산 ×5
+마치카네 탄호이저|🎺|UMA|3회 등장마다 인접 부정적 심볼 하나를 피로로 변환
+엘 콘도르 파사|🦅|UMA|외곽 ×2, 모서리 ×3
+그래스 원더|🍵|UMA|자신보다 기본 생산량 높은 인접 심볼마다 자신의 생산 +3
+메이쇼 도토|🐑|UMA,SCALING|인접 부정적 심볼 2개 이상이면 하나 제거하고 영구 +3
+스페셜 위크|🍙|UMA,CONSUMER|인접 음식 하나 소비, 인접 다른 우마무스메마다 근성 +2
+스틸 인 러브|💗|UMA|인접 근성 3개 이상이면 최대 3개 추가 생산
+오르페브르|👑|UMA,DESTROY_SYNERGY|인접 파괴 대상이 파괴될 때마다 근성 +5`,
+`기본 지능|✦|BASIC|고유 효과 없음
+교과서|📖|FACILITY|인접 기본 지능 생산 +1
+훈련 계획표|📋|TOOL|인접 심볼 하나의 다음 턴 특기 배치 가중치 ×3
+클로버|🍀|TOOL|심볼 재선택권 +1 후 소멸
+전술 보드|📐|TOOL|인접 서로 다른 속성마다 자신의 생산 +1
+연습 파트너|🤝|TOOL|인접 기본 심볼 3개 이상이면 지능 +4
+양호실|🏥|FACILITY|인접 부정적 심볼 하나 제거
+트레이너|🧢|MANIPULATOR|인접 특기 불일치 심볼 하나를 자신의 특기 열로 교환
+고정 훈련|📌|MANIPULATOR|인접 심볼 하나를 다음 턴 같은 위치에 고정
+와일드 심볼|🃏|MANIPULATOR|빙고에서 현재 훈련 열의 속성을 대신함. 생산 속성은 지능
+방향 지시|➤|TOOL|무작위 인접 심볼 하나의 생산 ×3
+집중 훈련|🎯|MANIPULATOR|같은 열의 기본 심볼 하나를 해당 열 속성으로 임시 변환
+에어 샤커|💻|UMA|기본 생산 합계가 가장 낮은 다른 열의 심볼 생산 +1
+미호노 부르봉|🤖|UMA|직전 턴과 같은 위치면 같은 열의 다른 심볼 생산 ×2
+아그네스 타키온|🧪|UMA|인접 기본 심볼 하나를 같은 속성 고급으로 영구 변환
+마치카네 후쿠키타루|🔮|UMA|7회 등장마다 무작위 희귀 심볼 생성
+골드 쉽|🚀|UMA,MANIPULATOR|무작위 열을 재추첨하거나 생산 ×2 (각 50%)
+다이와 스칼렛|🎀|UMA|기본 생산량이 인접 심볼보다 모두 높으면 자신의 생산 ×3
+심볼리 루돌프|👑|UMA|인접 서로 다른 속성마다 모든 스탯 +2
+하야카와 타즈나|🍃|FRIEND|인접 부정 효과 무효화, 인접 특기 일치 생산 +2`];
+const DB=raw.flatMap((block,a)=>block.split('\n').map((line,k)=>{let [name,icon,tags,desc,g]=line.split('|');return {id:PRE[a]+String(k+1).padStart(2,'0'),a,k:k+1,name,icon,tags:tags.split(','),desc,r:k<7?0:k<14?1:k<18?2:3,generated:g==='G'};}));
+// New cross-attribute destruction components. IDs are stable; rarity explicitly set.
+DB.push(
+ {id:'SPD21',a:0,k:21,name:'기록 측정기',icon:'⏲',tags:['TOOL','BREAKABLE'],desc:'파괴 시 스피드 +8',r:0,generated:false},
+ {id:'STA21',a:1,k:21,name:'보급 카트',icon:'📦',tags:['PRODUCER','DESTROY_SYNERGY'],desc:'2회 등장마다 샌드백·철구·훈련 더미 중 하나 생성',r:1,generated:false},
+ {id:'POW21',a:2,k:21,name:'훈련 더미',icon:'🎯',tags:['FACILITY','BREAKABLE'],desc:'파괴 시 파워 +8 및 고철 하나 생성',r:0,generated:false},
+ {id:'GUT21',a:3,k:21,name:'응원단',icon:'📣',tags:['DESTROY_SYNERGY','SCALING'],desc:'인접 파괴 대상이 파괴될 때마다 영구 +1 (턴당 최대 2)',r:1,generated:false},
+ {id:'WIS21',a:4,k:21,name:'재활용 연구소',icon:'♻',tags:['DESTROY_SYNERGY','PRODUCER'],desc:'인접 파괴가 2회 누적될 때마다 훈련 더미 하나 생성',r:1,generated:false}
+);
+const D=Object.fromEntries(DB.map(x=>[x.id,x]));D.POW16.r=1; // early accessible destroyer
+const BASIC=PRE.map(p=>p+'01');
+const SK=[['spd','스피드 스타','스피드 특기 빙고','스피드 특기 배율 +0.5'],['sta','원호의 마에스트로','스태미나 특기 빙고','성장 카운트형 첫 등장 +1'],['pow','강인한 다리','파워 특기 빙고','파괴 보상 파워 +2'],['gut','불굴의 마음','근성 특기 빙고','부정 심볼마다 근성 +1'],['wis','냉정','지능 특기 빙고','특기 가중치 +20%'],['row','한 줄기 질풍','가로 스피드 5개','재완성 시 스피드 +10'],['basic','기초 훈련의 달인','한 줄 동일 기본 심볼','기본 심볼 생산 +1'],['food','먹보','가로 음식 5개','소비 시 음식 속성 +2'],['uma','우정의 힘','가로 우마무스메 5개','우마무스메 인접 동료당 생산 +1'],['rain','호선의 프로페서','가로 5속성','특기 일치 생산 +1'],['square','터다지기','동일 속성 2×2','해당 칸 생산 +1'],['cross','전신전령','동일 속성 십자가','중심 추가 생산'],['corner','코너 달인○','네 모서리 동일 속성','모서리 생산 ×1.5'],['two','꼬리 올리기','한 턴 빙고 2종','재완성 빙고당 보너스'],['three','꼬리 솟구치기','한 턴 빙고 3종','꼬리 올리기 보상 ×2'],['all','궁극의 훈련','20칸 전부 특기 일치','특기 배율 +0.5']];
+const REL=[['book','트레이닝 교본','기본 심볼 특기 가중치 +1'],['cook','휴대용 조리 기구','음식 가공 필요 재료 2→1'],['lunch','도시락통','음식 자체 보상 ×2'],['repair','튼튼한 훈련 기구','시설 파괴 시 25% 확률로 복구'],['craft','장인의 도구','시설 파괴 보상 ×2'],['luck','행운의 부적','희귀·초희귀 등장 확률 상승'],['press','기자의 수첩','심볼 선택지 +1'],['camera','카메라','3턴마다 무작위 심볼 고정'],['shoe','황금 편자','특기 빙고 재완성 해당 스탯 +5'],['remove','수완가의 증표','레이스 종료 시 제거권 +1'],['med','의료 키트','턴 첫 부정적 심볼 제거 근성 +5'],['flag','응원단의 깃발','우마무스메 인접 범위 직선 2칸 추가'],['diary','육성 일지','성장 변환 필요 횟수 -1'],['goddess','세 여신상','5속성 등장 시 전체 생산 ×1.25'],['rainbow','무지개 결정','이후 레이스 보상 심볼 선택에 초희귀 보장'],['rival','라이벌의 편지','서로 다른 우마무스메 인접 시 자신의 생산 ×1.5'],['spa','온천 이용권','레이스 종료 시 부정적 심볼 전부 제거'],['perfect','완벽주의 트레이너','특기 일치 배율 +1, 불일치 생산 ×0.5'],
+ ['hammer','파쇄 망치','파괴자별 최대 파괴 대상 +1'],
+ ['magnet','고철 수거 자석','매 턴 첫 파괴 시 고철 하나 생성'],
+ ['supply','훈련 보급 상자','3턴마다 샌드백·철구·훈련 더미 중 하나 생성'],
+ ['gloves','강철 장갑','파괴에 성공한 파괴자에게 대상 하나당 영구 +1'],
+ ['scrapbook','파괴 기록표','파괴된 심볼의 기본 속성 스탯 +5'],
+ ['crusher','압축 파쇄기','한 턴 2개 이상 파괴한 파괴자의 생산 ×2'],
+ ['recycle','자동 재활용 장치','정비 도구가 고철을 소비하면 철구 2개 생성'],
+ ['reinforce','강화 설계도','모든 파괴 대상의 일반 생산량 +2'],
+ ['seedbox','성장 촉진제','식물 등장 시 성장 카운트 추가 +1'],
+ ['canteen','특별 식권','매 턴 첫 음식 소비 시 모든 스탯 +2'],
+ ['team','팀 유니폼','인접 우마무스메가 2명 이상인 우마무스메 생산 +2'],
+ ['permit','시설 이용 허가증','특기 일치 시설 생산 ×2'],
+ ['mirror','반복 훈련 교본','매 턴 처음 추가 생산하는 생존 심볼의 추가 발동 +1'],
+ ['steady','유연한 훈련표','특기 불일치 심볼 생산 +1'],
+ ['balance','균형 육성 노트','매 턴 누적 스탯이 가장 낮은 속성 +5'],
+ ['study','성장 기록 수첩','매 턴 첫 영구 성장 효과 +1'],
+ ['bingostar','빙고 스탬프','매 턴 일반 빙고 종류당 모든 스탯 +1 (복합 2종·3종 제외)'],
+ ['starter','새로운 출발','각 레이스 구간 최초 2턴 전체 일반 생산 ×1.5']];
+const BREAK_RELICS=['hammer','magnet','supply','gloves','scrapbook','crusher','recycle','reinforce','repair','craft'];
+// v0.13: longer fixed campaign and a deterministic endless challenge curve.
+const RACES=[
+ ['메이크 데뷔',6,19,[.2,.2,.2,.2,.2]],
+ ['호프풀 S',12,55,[.28,.22,.22,.14,.14]],
+ ['사츠키상',18,100,[.3,.23,.22,.12,.13]],
+ ['일본 더비',24,165,[.28,.29,.20,.12,.11]],
+ ['킷카상',30,250,[.2,.39,.18,.13,.10]],
+ ['텐노상(봄)',36,380,[.19,.41,.18,.13,.09]],
+ ['재팬 컵',42,570,[.28,.29,.20,.12,.11]],
+ ['아리마 기념',48,950,[.26,.29,.20,.14,.11]],
+ ['URA 예선',54,1250,[.34,.12,.27,.13,.14]],
+ ['URA 준결승',60,1600,[.28,.28,.20,.12,.12]],
+ ['URA 결승',66,2050,[.24,.24,.22,.15,.15]],
+ ['URA 파이널스',72,2600,[.24,.24,.22,.15,.15]]];
+const CAMPAIGN_TURNS=RACES.at(-1)[1], CAMPAIGN_STAGES=RACES.length;
+const ENDLESS_COURSES=[['스프린트 챌린지',[.40,.05,.30,.15,.10]],['마일 챌린지',[.35,.10,.30,.10,.15]],['중거리 챌린지',[.30,.25,.20,.12,.13]],['장거리 챌린지',[.20,.40,.18,.12,.10]],['그랜드 챌린지',[.24,.24,.22,.15,.15]]];
+function raceAt(index){if(index<CAMPAIGN_STAGES)return RACES[index];let n=index-CAMPAIGN_STAGES+1,target=RACES.at(-1)[2];for(let k=1;k<=n;k++){target=Math.ceil(target*Math.min(1.38,1.28+.02*Math.floor((k-1)/5))/10)*10;}let [name,weights]=ENDLESS_COURSES[(n-1)%ENDLESS_COURSES.length];return [`무한 ${n} · ${name}`,CAMPAIGN_TURNS+n*6,target,weights];}
+function currentRace(s){return raceAt(s.phase==='won'?CAMPAIGN_STAGES-1:s.race);}
+function rewardStage(s){let pool=shuffle(s,REL.filter(r=>!R(s,r[0])).map(r=>r[0]));s.relChoices=pool.slice(0,3);if(s.deck.some(x=>has(x,'DESTROYER'))&&!s.relChoices.some(id=>BREAK_RELICS.includes(id))){let preferred=pool.find(id=>BREAK_RELICS.includes(id));if(preferred)s.relChoices[s.relChoices.length-1]=preferred;}if(s.relChoices.length)s.phase='relic';else{s.remove++;s.reroll++;s.phase='ready';record(s,'모든 유물 수집 완료 · 추가 제거권 및 재선택권 +1');}}
+function continueEndless(s){if(s.phase!=='won'||s.race!==CAMPAIGN_STAGES)return false;s.endless=true;s.campaignCleared=true;record(s,'무한 모드 시작 · 기존 덱, 스탯, 스킬, 유물 유지');rewardStage(s);return true;}
+
+function newGame(seed=Date.now()>>>0){let s={version:3,endless:false,campaignCleared:false,raceHistory:[],seed:seed>>>0,turn:0,deck:[],next:1,stats:[0,0,0,0,0],gain:[0,0,0,0,0],skills:[],relics:[],board:[],phase:'ready',choices:[],relChoices:[],log:[],remove:2,reroll:1,race:0,raceResult:null,lastFail:0,locks:{},boost:{},bingo:[],history:[]};for(let id of BASIC)for(let j=0;j<2;j++)add(s,id);return s;}
+function add(s,id){if(!D[id])throw Error(id);let x={id,uid:s.next++,bonus:0,count:0,charge:0,last:0,pos:-1,match:0};s.deck.push(x);return x;}
+function rand(s){s.seed=(Math.imul(1664525,s.seed)+1013904223)>>>0;return s.seed/4294967296;}function pick(s,a){return a.length?a[Math.floor(rand(s)*a.length)]:undefined;}function shuffle(s,a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(rand(s)*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}function has(x,t){return D[x.id].tags.includes(t)}function H(s,id){return s.skills.includes(id)}function R(s,id){return s.relics.includes(id)}function base(x){return 1+x.bonus+(x.id==='STA10'?5:0)}function edge(i){return i<5||i>=15||i%5===0||i%5===4}const corners=[0,4,15,19];function row(i){return Math.floor(i/5)}function near(i,j,far=false){let x=Math.abs(i%5-j%5),y=Math.abs(row(i)-row(j));return i!==j&&((x<=1&&y<=1)||(far&&((x===2&&y===0)||(x===0&&y===2))))}
+function record(s,t){s.log.unshift(t);s.log=s.log.slice(0,100)}
+function offer(s,guarantee=false){let out=[];for(let i=0;i<3+Number(R(s,'press'));i++){let v=rand(s),r=guarantee&&i===0?3:v<(R(s,'luck')?.48:.60)?0:v<(R(s,'luck')?.80:.88)?1:v<(R(s,'luck')?.95:.98)?2:3;let pool=DB.filter(x=>!x.generated&&x.r===r&&!out.includes(x.id));out.push(pick(s,pool).id);}return out;}
+function raceScore(s){let race=currentRace(s);return Math.round(s.stats.reduce((v,x,i)=>v+x*race[3][i],0));}
+function spin(s,trace=null){if(s.phase!=='ready')return;let source=null;const emit=(type,data={})=>{if(trace)trace.push({type,...data})};const loc=q=>q?b.indexOf(q):-1;let t=++s.turn;let notes=[],gain=[0,0,0,0,0],removed=new Map(),spawns=[],changes=[],b=Array(20).fill(null),pool=shuffle(s,s.deck);let oldLocks=s.locks,oldBoost=s.boost;s.locks={};s.boost={};let addGain=(a,v,production=false)=>{gain[a]+=v;if(v||production)emit(production?'production':'gain',{cell:loc(source),a,value:v,name:source?D[source.x.id].name:null,extra:production?source.extra:0})},allGain=v=>{gain=gain.map(x=>x+v);if(v)emit('allGain',{cell:loc(source),value:v,name:source?D[source.x.id].name:null})},say=x=>notes.push(x),spawn=id=>{if(spawns.length<40){spawns.push(id);say('생성: '+D[id].name);emit('spawn',{cell:loc(source),id})}};
+for(let [uid,pos] of Object.entries(oldLocks)){let x=pool.find(q=>q.uid===+uid);if(x&&!b[pos]){b[pos]={x};pool=pool.filter(q=>q!==x)}}
+for(let x of pool.slice(0,20-b.filter(Boolean).length)){let free=b.map((v,i)=>v?null:i).filter(v=>v!==null),w=free.map(i=>i%5===D[x.id].a?(has(x,'BASIC')?2:1.5)*(oldBoost[x.uid]||1)*(H(s,'wis')?1.2:1)+(has(x,'BASIC')&&R(s,'book')?1:0):1);let n=rand(s)*w.reduce((a,v)=>a+v,0),j=0;while(j<w.length-1&&(n-=w[j])>=0)j++;b[free[j]]={x};}
+function get(i){return b[i]}function entries(){return b.filter(Boolean)}function ix(q){return b.indexOf(q)}function attr(q){return q.a??D[q.x.id].a}function adj(q,fn=()=>true){let i=ix(q);return b.filter((v,j)=>v&&near(i,j,R(s,'flag')&&has(q.x,'UMA'))&&fn(v))}function line(q,fn=()=>true){return b.filter((v,j)=>v&&v!==q&&row(j)===row(ix(q))&&fn(v))}function col(q,fn=()=>true){return b.filter((v,j)=>v&&v!==q&&j%5===ix(q)%5&&fn(v))}function match(q){return attr(q)===ix(q)%5}function basic(q,a){return has(q.x,'BASIC')&&(a===undefined||attr(q)===a)}function same(q,a){return attr(q)===a}function tag(q,t){return has(q.x,t)}function swap(i,j){[b[i],b[j]]=[b[j],b[i]]}function choose(arr,n=1){return shuffle(s,arr).slice(0,n)}
+// Placement effects use a frozen actor list and each actor acts at most once.
+for(let q of entries()){if(ix(q)<0)continue;switch(q.x.id){case 'WIS08':{let c=pick(s,adj(q,v=>!match(v)));if(c){let dest=b.map((v,j)=>j%5===attr(c)&&(!v||!match(v))?j:-1).filter(j=>j>=0);if(dest.length)swap(ix(c),pick(s,dest));}break}case 'WIS12':{let c=pick(s,col(q,v=>basic(v)&&!match(v)));if(c)c.a=ix(q)%5;break}case 'WIS17':{let c=Math.floor(rand(s)*5);if(rand(s)<.5){let positions=[c,c+5,c+10,c+15];let existing=b.filter((v,j)=>v&&!positions.includes(j)).map(v=>v.x.uid);let free=shuffle(s,s.deck.filter(x=>!existing.includes(x.uid)));positions.forEach((p,i)=>b[p]=free[i]?{x:free[i]}:null);say('골드 쉽: 열 재추첨');}else q.gold=c;break}}}
+for(let q of entries()){q.prev=q.x.last;q.prevPos=q.x.pos;q.x.count++;q.x.charge++;if(R(s,'seedbox')&&has(q.x,'PLANT'))q.x.charge++;if(q.x.count===1&&H(s,'sta')&&['STA03','STA08','STA09'].includes(q.x.id))q.x.charge++;q.x.last=t;q.x.pos=ix(q);if(match(q))q.x.match++;q.plus=0;q.mul=1;q.extra=0;}
+// Wilds choose the local column attribute; use a single consistent substitute.
+let ba=q=>q? (q.x.id==='WIS10'?ix(q)%5:attr(q)):-1;let patterns={};function pat(id,inds){(patterns[id]??=[]).push(inds)}function equal(inds){return inds.every(i=>b[i])&&inds.every(i=>ba(b[i])===ba(b[inds[0]]));}for(let c=0;c<5;c++){let a=[c,c+5,c+10,c+15];if(a.every(i=>ba(b[i])===c))pat(SK[c][0],a);if(equal(a)&&a.every(i=>basic(b[i])))pat('basic',a)}for(let r=0;r<4;r++){let a=Array.from({length:5},(_,j)=>r*5+j);if(a.every(i=>ba(b[i])===0))pat('row',a);if(equal(a)&&a.every(i=>basic(b[i])))pat('basic',a);if(a.every(i=>b[i]&&tag(b[i],'FOOD')))pat('food',a);if(a.every(i=>b[i]&&tag(b[i],'UMA')))pat('uma',a);if(a.every(i=>b[i])&&new Set(a.map(i=>ba(b[i]))).size===5)pat('rain',a)}for(let i=0;i<20;i++){if(i%5<4&&row(i)<3){let a=[i,i+1,i+5,i+6];if(equal(a))pat('square',a)}if(i%5>0&&i%5<4&&row(i)>0&&row(i)<3){let a=[i,i-1,i+1,i-5,i+5];if(equal(a))pat('cross',a)}}if(equal(corners))pat('corner',corners);if(b.every((q,i)=>ba(q)===i%5))pat('all',Array.from({length:20},(_,i)=>i));let count=Object.keys(patterns).length;if(count>=2)pat('two',[]);if(count>=3)pat('three',[]);s.bingo=Object.keys(patterns);let newSkills=s.bingo.filter(id=>!H(s,id));for(let id of newSkills)say('스킬 획득: '+SK.find(k=>k[0]===id)[1]);
+const bingoCells=new Set(Object.values(patterns).flat(2));if(s.bingo.length)emit('bingo',{cells:[...bingoCells],patterns:[...s.bingo],groups:patterns,skills:newSkills});
+let actors=entries();let suppressed=new Set();for(let q of actors.filter(q=>q.x.id==='WIS20'))for(let v of adj(q,v=>tag(v,'NEGATIVE')))suppressed.add(v.x.uid);
+let studyUsed=false;let grow=(q,n)=>{if(tag(q,'UMA')&&adj(q,v=>v.x.id==='GUT03'&&!suppressed.has(v.x.uid)).length)return;if(R(s,'study')&&!studyUsed&&n>0){n++;studyUsed=true;}q.x.bonus+=n;say(D[q.x.id].name+' 영구 +'+n);emit('growth',{cell:loc(q),value:n})};
+let active=q=>!removed.has(q.x.uid), available=(q,fn)=>adj(q,v=>active(v)&&fn(v));let medUsed=false,foodUsed=false,destroyUsed=false;const destroyedBy=new Map();
+function rem(q,why,consumer){if(!q||!active(q)||(why==='destroy'&&!tag(q,'BREAKABLE')))return false;removed.set(q.x.uid,why);emit('remove',{cell:loc(q),source:loc(source),why});say(D[q.x.id].name+' '+({consume:'소비',destroy:'파괴',cleanse:'제거',expire:'소멸'}[why]||why));let id=q.x.id;if(why==='consume'&&tag(q,'FOOD')){if(R(s,'canteen')&&!foodUsed){allGain(2);foodUsed=true;}let m=R(s,'lunch')?2:1;if(id==='SPD02')addGain(0,2*m);if(id==='SPD09')addGain(0,8*m);if(id==='STA02'&&consumer)grow(consumer,m);if(id==='POW06')addGain(2,4*m);if(id==='POW10')allGain(3*m);if(id==='POW18'&&consumer)grow(consumer,3*m);if(H(s,'food'))addGain(attr(q),2);}if(why==='destroy'){if(source){destroyedBy.set(source.x.uid,(destroyedBy.get(source.x.uid)||0)+1);if(R(s,'gloves')&&tag(source,'DESTROYER'))grow(source,1);}if(R(s,'scrapbook'))addGain(attr(q),5);if(R(s,'magnet')&&!destroyUsed)spawn('POW05');destroyUsed=true;let m=R(s,'craft')&&tag(q,'FACILITY')?2:1;if(id==='SPD21')addGain(0,8);if(id==='POW21'){addGain(2,8*m);spawn('POW05')}if(id==='POW03'){addGain(2,6*m);spawn('POW05')}if(id==='POW02')addGain(2,10*m);if(id==='POW04'){addGain(2,6*m);spawn('POW05')}if(id==='POW05')addGain(2,3);if(id==='POW07'){spawn(pick(s,BASIC));spawn(pick(s,BASIC))}if(id==='POW11')addGain(2,15*m);if(H(s,'pow'))addGain(2,2);if(R(s,'repair')&&tag(q,'FACILITY')&&rand(s)<.25)spawn(id);}if(tag(q,'NEGATIVE')&&R(s,'med')&&!medUsed){addGain(3,5);medUsed=true}return true;}
+function transform(q,id){if(!active(q)||changes.some(c=>c.q===q))return;changes.push({q,id});emit('transform',{cell:loc(q),id,source:loc(source)});say(D[q.x.id].name+' → '+D[id].name)}
+function buff(arr,v){arr.forEach(q=>q.plus+=v);if(arr.length)emit('buff',{cell:loc(source),targets:arr.map(loc),label:(v>=0?'+':'')+v})}function mult(arr,v){arr.forEach(q=>q.mul*=v);if(arr.length)emit('buff',{cell:loc(source),targets:arr.map(loc),label:'×'+v})}function repeat(arr){arr.forEach(q=>q.extra++);if(arr.length)emit('buff',{cell:loc(source),targets:arr.map(loc),label:'재발동'})}let a=0;
+// Snapshot buffs, growth and generation. Consumption resolves in separate phase.
+for(let q of actors){source=q;let before=[q.plus,q.mul,q.extra];let id=q.x.id,a=attr(q),n=adj(q),m=match(q),k=q.x.count,st=q.x.charge;let others=n.filter(v=>same(v,a));switch(id){
+case 'SPD03':buff(n.filter(v=>basic(v,0)),1);break;case 'SPD04':q.plus+=col(q,v=>same(v,0)).length;break;case 'SPD05':if(row(ix(q))===0)q.mul*=3;break;case 'SPD06':repeat(choose(n.filter(v=>basic(v,0))));break;case 'SPD07':for(let d of [-1,1])for(let j=ix(q)+d;j>=0&&j<20&&row(j)===row(ix(q))&&b[j]&&same(b[j],0);j+=d)q.plus+=2;break;case 'SPD08':buff(others,2);break;case 'SPD10':buff(line(q,v=>same(v,0)),1);break;case 'SPD11':if(m)repeat(choose(n.filter(v=>tag(v,'FACILITY'))));break;case 'SPD12':if(!n.some(v=>tag(v,'UMA')))q.mul*=3;break;case 'SPD13':if(k<=3)q.mul*=4;break;case 'SPD14':n.filter(v=>tag(v,'PLANT')).forEach(v=>v.x.charge++);break;case 'SPD16':if(['spd','row'].some(key=>(patterns[key]||[]).some(p=>p.some(j=>near(ix(q),j)||j===ix(q)))))q.mul*=4;break;case 'SPD17':mult(line(q,v=>same(v,0)),2);break;case 'SPD19':mult(others.filter(v=>basic(v)),3);mult(others.filter(v=>!basic(v)),2);break;case 'SPD20':if(m)repeat(choose(others,3));break;
+case 'STA04':buff(n.filter(v=>basic(v,1)),1);break;case 'STA06':if(k%3===0)addGain(1,6);break;case 'STA07':if(m&&q.x.match%2===0)grow(q,1);break;case 'STA11':if(k%3===0)spawn(pick(s,['SPD02','STA02']));break;case 'STA13':if(m)grow(q,1);break;case 'STA14':if(k>1&&q.prev<t-1)q.mul*=4;break;case 'STA16':q.plus+=3*n.filter(v=>base(v.x)<=1).length;break;case 'STA18':mult(actors.filter(v=>v!==q&&same(v,1)&&edge(ix(v))),2);break;case 'STA19':choose(n.filter(v=>tag(v,'FOOD')),2).forEach(v=>spawn(v.x.id));break;case 'STA21':if(k%2===0)spawn(pick(s,['POW02','POW04','POW21']));break;
+case 'POW03':buff(n.filter(v=>basic(v,2)),2);break;case 'POW11':buff(others,2);break;case 'POW14':q.plus+=2*new Set(n.filter(v=>tag(v,'FACILITY')).map(v=>v.x.id)).size;break;
+case 'GUT02':if(!suppressed.has(q.x.uid))buff(n,-1);break;case 'GUT04':if(!suppressed.has(q.x.uid)){mult(col(q),.5);s.lastFail=t;}break;case 'GUT05':buff(n.filter(v=>basic(v,3)),1);break;case 'GUT06':q.plus+=3*n.filter(v=>tag(v,'NEGATIVE')).length;break;case 'GUT08':q.mul*=4;if(k%3===0)spawn('GUT02');break;case 'GUT09':mult(others,2);break;case 'GUT12':if(col(q,v=>same(v,3)).length===2)q.mul*=3;break;case 'GUT13':if(s.lastFail>q.prev&&s.lastFail<t)q.mul*=5;break;case 'GUT15':q.mul*=corners.includes(ix(q))?3:edge(ix(q))?2:1;break;case 'GUT16':q.plus+=3*n.filter(v=>base(v.x)>base(q.x)).length;break;case 'GUT18':addGain(3,2*n.filter(v=>tag(v,'UMA')).length);break;case 'GUT19':if(others.length>=3)repeat(choose(others,3));break;
+case 'WIS02':buff(n.filter(v=>basic(v,4)),1);break;case 'WIS03':{let v=pick(s,n);if(v)s.boost[v.x.uid]=3;break}case 'WIS05':q.plus+=new Set(n.map(attr)).size;break;case 'WIS06':if(n.filter(v=>basic(v)).length>=3)addGain(4,4);break;case 'WIS09':{let v=pick(s,n);if(v)s.locks[v.x.uid]=ix(v);break}case 'WIS11':mult(choose(n),3);break;case 'WIS13':{let sums=Array.from({length:5},(_,c)=>actors.filter(v=>ix(v)%5===c).reduce((z,v)=>z+base(v.x),0));let cols=[0,1,2,3,4].filter(c=>c!==ix(q)%5).sort((c,d)=>sums[c]-sums[d]);buff(actors.filter(v=>ix(v)%5===cols[0]),1);break}case 'WIS14':if(q.prev===t-1&&q.prevPos===ix(q))mult(col(q),2);break;case 'WIS16':if(k%7===0)spawn(pick(s,DB.filter(d=>d.r===2&&!d.generated)).id);break;case 'WIS17':if(q.gold!==undefined)mult(actors.filter(v=>ix(v)%5===q.gold),2);break;case 'WIS18':if(n.length&&n.every(v=>base(q.x)>base(v.x)))q.mul*=3;break;case 'WIS19':allGain(2*new Set(n.map(attr)).size);break;case 'WIS20':buff(n.filter(match),2);break;}if(q.plus!==before[0]||q.mul!==before[1]||q.extra!==before[2]){let label=[q.plus!==before[0]?(q.plus-before[0]>=0?'+':'')+(q.plus-before[0]):'',q.mul!==before[1]?'×'+(q.mul/before[1]):'',q.extra!==before[2]?'재발동':''].filter(Boolean).join(' ');emit('buff',{cell:loc(q),targets:[loc(q)],label})}}
+// Preempt training failures before production; undo their multiplier if cleansed by practice.
+for(let q of actors.filter(q=>q.x.id==='GUT10'))for(let v of choose(available(q,v=>v.x.id==='GUT04'),1)){source=q;if(!suppressed.has(v.x.uid)){mult(col(v),2);suppressed.add(v.x.uid);}if(rem(v,'cleanse'))grow(q,1)}
+// Recyclers claim adjacent scrap before destroyers; no competing double consumption.
+for(let q of actors.filter(q=>q.x.id==='POW08'&&active(q))){source=q;if(rem(pick(s,available(q,v=>v.x.id==='POW05')),'consume',q)){spawn('POW04');if(R(s,'recycle'))spawn('POW04');}}
+for(let q of actors){source=q;if(!active(q))continue;let id=q.x.id;let foods=()=>available(q,v=>tag(v,'FOOD'));let consume=(v)=>rem(v,'consume',q);let need=R(s,'cook')?1:2;switch(id){case 'SPD15':choose(foods(),3).forEach(v=>{if(consume(v))grow(q,1)});break;case 'STA05':{let v=pick(s,available(q,v=>tag(v,'NEGATIVE')));if(rem(v,'cleanse'))rem(q,'expire');break}case 'STA15':choose(available(q,v=>tag(v,'NEGATIVE')),2).forEach(v=>{if(rem(v,'cleanse'))grow(q,2)});break;case 'POW08':break;case 'POW09':{let f=foods().filter(v=>v.x.id==='SPD02');if(f.length>=need){choose(f,need).forEach(consume);spawn('POW10')}break}case 'POW13':{let f=foods();if(f.length>=need){choose(f,need).forEach(consume);spawn('POW18')}break}case 'POW15':choose(available(q,v=>tag(v,'BREAKABLE')),2+Number(R(s,'hammer'))).forEach(v=>{if(rem(v,'destroy'))grow(q,base(v.x))});break;case 'POW16':{let hits=0;choose(available(q,v=>tag(v,'BREAKABLE')),1+Number(R(s,'hammer'))).forEach(v=>{if(rem(v,'destroy'))hits++});if(hits)q.mul*=3;break}case 'POW17':if(consume(pick(s,foods())))q.mul*=4;break;case 'POW19':choose(available(q,v=>tag(v,'BREAKABLE')),3+Number(R(s,'hammer'))).forEach(v=>{if(rem(v,'destroy'))grow(q,2)});break;case 'POW20':case 'WIS15':{if(id==='POW20'&&!match(q))break;let v=pick(s,available(q,v=>basic(v)));if(v){let p=DB.filter(d=>d.a===D[v.x.id].a&&!d.generated&&(id==='POW20'?d.r>=2:d.r===1));transform(v,pick(s,p).id)}break}case 'GUT14':if(q.x.count%3===0){let v=pick(s,available(q,v=>tag(v,'NEGATIVE')&&v.x.id!=='GUT02'));if(v)transform(v,'GUT02')}break;case 'GUT17':{let f=available(q,v=>tag(v,'NEGATIVE'));if(f.length>=2&&rem(pick(s,f),'cleanse'))grow(q,3);break}case 'GUT18':consume(pick(s,foods()));break;case 'WIS07':rem(pick(s,available(q,v=>tag(v,'NEGATIVE'))),'cleanse');break;case 'WIS04':s.reroll++;rem(q,'expire');break;}}
+// Growth plants transform after acceleration; generated symbols enter next turn.
+for(let q of actors){source=q;if(!active(q))continue;let id=q.x.id,discount=R(s,'diary')?1:0;if(id==='STA03'&&q.x.charge>=3-discount){transform(q,'SPD02');spawn('SPD02')}if(id==='STA09'&&q.x.charge>=10-discount)transform(q,'STA10');if(id==='STA08'&&q.x.charge>=3-discount){q.x.charge-=3-discount;spawn('SPD02')}}for(let {q} of changes)if(tag(q,'PLANT'))adj(q,v=>v.x.id==='SPD18'&&active(v)).forEach(v=>grow(v,2));
+let mirrorUsed=false;for(let q of actors){source=q;if(!active(q))continue;let id=q.x.id;let localBreaks=adj(q,v=>removed.get(v.x.uid)==='destroy').length;if(id==='GUT21'&&localBreaks)grow(q,Math.min(2,localBreaks));if(id==='WIS21'&&localBreaks){q.x.breakCharge=(q.x.breakCharge||0)+localBreaks;while(q.x.breakCharge>=2){q.x.breakCharge-=2;spawn('POW21')}}if(R(s,'crusher')&&(destroyedBy.get(q.x.uid)||0)>=2)q.mul*=2;if(R(s,'reinforce')&&tag(q,'BREAKABLE'))q.plus+=2;if(R(s,'team')&&tag(q,'UMA')&&adj(q,v=>tag(v,'UMA')&&active(v)).length>=2)q.plus+=2;if(R(s,'permit')&&tag(q,'FACILITY')&&match(q))q.mul*=2;if(R(s,'steady')&&!match(q))q.plus++;if(id==='STA17'&&q.plus===0&&q.mul===1&&q.extra===0)grow(q,1);if(id==='POW12')addGain(2,5*adj(q,v=>removed.get(v.x.uid)==='destroy').length);if(id==='GUT11')addGain(3,3*actors.filter(v=>removed.has(v.x.uid)&&tag(v,'NEGATIVE')).length);if(id==='GUT20')addGain(3,5*localBreaks);if(H(s,'gut')&&tag(q,'NEGATIVE'))addGain(3,1);if(H(s,'basic')&&basic(q))q.plus++;if(H(s,'uma')&&tag(q,'UMA'))q.plus+=adj(q,v=>tag(v,'UMA')).length;if(H(s,'rain')&&match(q))q.plus++;if(H(s,'square')&&(patterns.square||[]).some(p=>p.includes(ix(q))))q.plus++;if(H(s,'cross')&&(patterns.cross||[]).some(p=>p[0]===ix(q)))q.extra++;if(H(s,'corner')&&corners.includes(ix(q)))q.mul*=1.5;if(R(s,'rival')&&tag(q,'UMA')&&adj(q,v=>tag(v,'UMA')&&v.x.id!==id).length)q.mul*=1.5;
+if(R(s,'mirror')&&!mirrorUsed&&q.extra>0){q.extra++;mirrorUsed=true;emit('buff',{cell:loc(q),targets:[loc(q)],label:'재발동 +1'})}let m=match(q)?2+(attr(q)===0&&H(s,'spd')?.5:0)+(H(s,'all')?.5:0)+(R(s,'perfect')?1:0):R(s,'perfect')?.5:1;let global=R(s,'goddess')&&new Set(actors.map(attr)).size===5?1.25:1;if(R(s,'starter')&&(t%6===1||t%6===2))global*=1.5;q.value=Math.floor(Math.max(0,base(q.x)+q.plus)*m*q.mul*(1+q.extra)*global);addGain(attr(q),q.value,true);}
+for(let q of actors)if((q.x.id==='GUT04'||q.x.id==='GUT09'&&q.x.count>=3)&&active(q)){source=q;rem(q,'expire');}
+source=null;if(R(s,'supply')&&t%3===0)spawn(pick(s,['POW02','POW04','POW21']));if(R(s,'balance'))addGain(s.stats.indexOf(Math.min(...s.stats)),5);if(R(s,'bingostar'))allGain(Object.keys(patterns).filter(k=>!['two','three'].includes(k)).length);if(H(s,'row')&&patterns.row)addGain(0,10);for(let i=0;i<5;i++)if(patterns[SK[i][0]]&&H(s,SK[i][0])&&R(s,'shoe'))addGain(i,5);if(H(s,'two'))for(let k of Object.keys(patterns).filter(k=>H(s,k)&&!['two','three'].includes(k))){let i=SK.slice(0,5).findIndex(v=>v[0]===k),m=H(s,'three')?2:1;if(i>=0)addGain(i,5*m);else allGain(m)}
+if(R(s,'camera')&&t%3===0){let v=pick(s,actors.filter(active));if(v)s.locks[v.x.uid]=ix(v)}
+s.board=b.map((q,i)=>q?{id:q.x.id,uid:q.x.uid,a:attr(q),value:q.value||0,bonus:q.x.bonus,removed:removed.get(q.x.uid)||'',bingo:bingoCells.has(i),match:match(q),extra:q.extra}:null);
+for(let {q,id} of changes)if(active(q)){q.x.id=id;q.x.count=0;q.x.charge=0;q.x.match=0;}s.deck=s.deck.filter(x=>!removed.has(x.uid));for(let id of spawns)add(s,id);s.stats=s.stats.map((v,i)=>v+gain[i]);s.gain=gain;s.skills.push(...newSkills);s.history.push({turn:t,gain:[...gain],stats:[...s.stats]});record(s,`T${t} · ${gain.map((v,i)=>ATTR[i]+' +'+v).join(' / ')}`);for(let n of notes.reverse())record(s,n);s.choices=offer(s,R(s,'rainbow')&&t%6===1&&t>1);s.phase='draft';}
+function chooseSymbol(s,id){if(s.phase!=='draft')return;if(id&&s.choices.includes(id)){add(s,id);record(s,'영입: '+D[id].name)}s.choices=[];if(s.turn>=raceAt(s.race)[1]){s.phase='race';}else s.phase='ready';}
+function runRace(s){if(s.phase!=='race')return;let r=raceAt(s.race),score=raceScore(s),ratio=score/r[2],rank=ratio>=1.22?1:ratio>=1.08?2:ratio>=1?3:ratio>=.85?4:6;let pass=ratio>=1;s.raceResult={name:r[0],score,target:r[2],rank,pass,stage:s.race+1,turn:s.turn};s.raceHistory.push({...s.raceResult});record(s,`${r[0]} ${rank}착 · ${score}/${r[2]} ${pass?'통과':'실패'}`);if(!pass){s.phase='lost';return;}for(let x of s.deck){if(x.id==='STA12')x.bonus+=2;if(x.id==='STA20'&&rank===1&&s.race>0)x.bonus+=5;if(x.id==='GUT07'&&rank!==1)x.bonus+=3;}s.remove+=1+Number(R(s,'remove'));s.reroll++;if(R(s,'spa'))s.deck=s.deck.filter(x=>!has(x,'NEGATIVE'));s.race++;if(s.race===CAMPAIGN_STAGES&&!s.endless){s.campaignCleared=true;s.phase='won';return;}rewardStage(s);}
+function chooseRelic(s,id){if(s.phase!=='relic'||!s.relChoices.includes(id))return;s.relics.push(id);s.relChoices=[];s.phase='ready';record(s,'유물 획득: '+REL.find(r=>r[0]===id)[1]);}
+if(typeof module!=='undefined')module.exports={DB,D,SK,REL,RACES,CAMPAIGN_TURNS,CAMPAIGN_STAGES,raceAt,currentRace,continueEndless,newGame,spin,chooseSymbol,runRace,chooseRelic,offer,add,raceScore};

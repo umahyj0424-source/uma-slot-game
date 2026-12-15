@@ -1,0 +1,33 @@
+'use strict';
+const g=require('./game.js'), assert=require('node:assert/strict');
+let n=300,reach=Array(12).fill(0),scores=Array.from({length:12},()=>[]);let endlessCount=0,maxEndless=0;
+for(let k=1;k<=n;k++){let s=g.newGame(k*2191);while(s.turn<180&&s.phase!=='lost'){if(s.phase==='won'){assert(g.continueEndless(s));endlessCount++;}if(s.phase==='relic')g.chooseRelic(s,s.relChoices[0]);assert.equal(s.phase,'ready');let trace=[];g.spin(s,trace);let ids=s.choices.slice().sort((a,b)=>g.D[b].r-g.D[a].r);let id=ids[0];g.chooseSymbol(s,s.deck.length<20||g.D[id].r>=2?id:null);if(s.phase==='race'){let j=s.race;g.runRace(s);if(j<12){scores[j].push(s.raceResult.score);if(s.raceResult.pass)reach[j]++;}assert.equal(s.raceResult.target,g.raceAt(j)[2]);if(s.endless&&s.raceResult.pass)maxEndless=Math.max(maxEndless,s.race-12);}}}
+console.log('300-run cumulative pass:',reach,'endless entered:',endlessCount,'max endless stages:',maxEndless);console.log('median reached-race scores:',scores.map(v=>v.sort((a,b)=>a-b)[Math.floor(v.length/2)]));
+// force high scores at each checkpoint to verify indefinite progression, including relic exhaustion.
+let s=g.newGame(44);let snapshots=[];for(let i=0;i<55;i++){let r=g.raceAt(i);s.turn=r[1];s.stats=Array(5).fill(r[2]*2);s.phase='race';g.runRace(s);assert(s.raceResult.pass);assert.equal(s.race,i+1);if(s.phase==='won'){let old=JSON.stringify([s.stats,s.deck,s.skills,s.relics]);assert(g.continueEndless(s));assert.equal(JSON.stringify([s.stats,s.deck,s.skills,s.relics]),old);}if(s.phase==='relic'){assert(s.relChoices.length>0);g.chooseRelic(s,s.relChoices[0]);}assert.equal(s.phase,'ready');assert.equal(new Set(s.relics).size,s.relics.length);if(i===18||i===54)snapshots.push([i+1,s.turn,s.relics.length,s.phase]);}
+assert.equal(s.relics.length,g.REL.length);assert.equal(s.raceHistory.length,55);assert.equal(s.endless,true);console.log('forced progression:',snapshots);console.log('first 5 endless targets:',Array.from({length:5},(_,i)=>g.raceAt(12+i)[2]));
+// failure at endless cutoff and strict monotonicity
+s.turn=g.raceAt(s.race)[1];s.stats=[0,0,0,0,0];s.phase='race';g.runRace(s);assert.equal(s.phase,'lost');assert.equal(g.continueEndless(s),false);for(let i=1;i<200;i++)assert(g.raceAt(i)[2]>g.raceAt(i-1)[2]);console.log('all assertions passed');
+// Deterministic fixtures: lock each supplied symbol to a board cell, check traces and exact effect results.
+const fixture=(entries,relics=[],turn=0)=>{let s=g.newGame(12345);s.deck=[];s.turn=turn;s.relics=[...relics];for(const [pos,id,bonus=0,count=0] of entries){let x=g.add(s,id);x.bonus=bonus;x.count=count;s.locks[x.uid]=pos;}return s;};
+function fire(s){let trace=[],old=s.stats.slice();g.spin(s,trace);let sum=[0,0,0,0,0];for(let e of trace){if(e.type==='allGain')sum=sum.map(v=>v+e.value);if(['gain','production'].includes(e.type))sum[e.a]+=e.value;}assert.deepEqual(sum,s.gain);assert.deepEqual(s.stats,old.map((v,i)=>v+sum[i]));return trace;}
+const count=(s,id)=>s.deck.filter(x=>x.id===id).length;
+const breaks=t=>t.filter(e=>e.type==='remove'&&e.why==='destroy');
+const uid=(s,id)=>s.deck.find(x=>x.id===id);
+const production=(s,id)=>s.board.find(x=>x?.id===id).value;
+for(const id of ['POW15','POW16','POW19']){let s=fixture([[6,id],[0,'SPD01'],[1,'SPD15'],[2,'STA11'],[5,'POW02'],[7,'POW04'],[10,'POW19'],[11,'SPD21'],[12,'POW21'],[19,'POW11']]);let trace=fire(s);for(let e of breaks(trace)){let src=s.board[e.source],target=s.board[e.cell];assert(g.D[target.id].tags.includes('BREAKABLE'));assert(Math.abs(e.source%5-e.cell%5)<=1&&Math.abs(Math.floor(e.source/5)-Math.floor(e.cell/5))<=1);assert(g.D[src.id].tags.includes('DESTROYER'));}for(let keep of ['SPD01','SPD15','STA11','POW19','POW11'])assert(count(s,keep)>0);assert.equal(new Set(breaks(trace).map(e=>e.cell)).size,breaks(trace).length);}
+for(const [id,cap] of [['POW15',2],['POW16',1],['POW19',3]])for(const hammer of [false,true]){let s=fixture([[6,id],...[0,1,2,5,7,10,11,12].map(p=>[p,'POW02'])],hammer?['hammer']:[]);assert.equal(breaks(fire(s)).length,cap+Number(hammer));}
+let r=fixture([[6,'POW15'],[7,'POW04'],[12,'POW08'],[11,'POW05']],['recycle','gloves','magnet','scrapbook']);let tr=fire(r);assert.equal(breaks(tr).length,1);assert.equal(count(r,'POW04'),2);assert.equal(count(r,'POW05'),2);assert.equal(uid(r,'POW15').bonus,2);assert.equal(r.gain[2],6+5+production(r,'POW15')+production(r,'POW08'));
+let a=fixture([[6,'POW15'],[5,'POW02'],[7,'POW02'],[11,'POW12'],[12,'GUT21'],[10,'WIS21'],[2,'GUT20']],['crusher']);fire(a);assert.equal(production(a,'POW15'),6);assert.equal(uid(a,'GUT21').bonus,1);assert.equal(uid(a,'WIS21').breakCharge,1); // research sees only one of the two targets
+let research=fixture([[6,'POW15'],[5,'POW02'],[7,'POW02'],[11,'WIS21']]);fire(research);assert.equal(count(research,'POW21'),1);assert.equal(uid(research,'WIS21').breakCharge,0);
+let supply=fixture([[6,'STA21',0,1]],['supply'],2);fire(supply);assert.equal(supply.deck.length,3);
+let reinforced=fixture([[2,'POW02']],['reinforce','permit']);fire(reinforced);assert.equal(production(reinforced,'POW02'),12);
+let seed=fixture([[1,'STA03']],['seedbox']);fire(seed);assert.equal(uid(seed,'STA03').charge,2);
+let food=fixture([[0,'SPD15'],[1,'SPD02']],['canteen']);fire(food);assert.equal(food.gain[1],2);
+let team=fixture([[0,'SPD07'],[1,'STA13'],[5,'POW12']],['team']);fire(team);assert.equal(production(team,'SPD07'),6);
+let mirror=fixture([[0,'SPD06'],[5,'SPD01']],['mirror']);fire(mirror);assert.equal(production(mirror,'SPD01'),6);
+let steady=fixture([[1,'SPD01']],['steady','balance','starter']);fire(steady);assert.deepEqual(steady.gain,[8,0,0,0,0]);
+let study=fixture([[1,'STA13']],['study']);fire(study);assert.equal(uid(study,'STA13').bonus,2);
+let bingo=fixture([0,5,10,15].map(i=>[i,'SPD01']),['bingostar']);fire(bingo);assert.equal(bingo.gain[1],2); // spd and basic
+let rewards=fixture([[0,'POW15']]);rewards.phase='race';rewards.turn=6;rewards.stats=Array(5).fill(1000);g.runRace(rewards);assert(rewards.relChoices.some(id=>['hammer','magnet','supply','gloves','scrapbook','crusher','recycle','reinforce','repair','craft'].includes(id)));
+assert.equal(g.DB.length,105);assert.equal(g.REL.length,36);console.log('destruction targeting, caps, recycling, new symbols, new relics and trace totals passed');
