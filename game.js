@@ -123,15 +123,15 @@ DB.push(
 );
 // v0.20 food economy
 DB.push(...[
- ['POW23',2,'쌀','🍚','FOOD,INGREDIENT','섭취 시 파워 +2',0],
- ['GUT24',3,'감자','🥔','FOOD,INGREDIENT','섭취 시 근성 +2',0],
+ ['POW23',2,'쌀','🍚','FOOD,INGREDIENT','섭취 시 파워 +3',0],
+ ['GUT24',3,'감자','🥔','FOOD,INGREDIENT','섭취 시 근성 +3',0],
  ['STA23',1,'크림 스튜','🍲','FOOD,MEAL','섭취 시 스태미나 +8, 근성 +6',1],
  ['WIS24',4,'트레센 특선 정식','🍽️','FOOD,PREMIUM','섭취 시 모든 스탯 +5, 소비자 영구 +1',2,true],
  ['STA24',1,'논','🌾','PLANT,PRODUCER,FOOD_SOURCE','3회 등장마다 쌀 2개 생성',0],
  ['STA25',1,'목장','🐄','FACILITY,PRODUCER,FOOD_SOURCE','2회 등장마다 우유 생성',1],
  ['SPD23',0,'식재료 배달원','🚚','PRODUCER,FOOD_SOURCE','3회 등장마다 덱에서 가장 적은 식재료 생성',1],
  ['SPD24',0,'주스 제조기','🥤','TOOL,CHEF','인접 당근 하나 가공. 2회 누적마다 당근 주스 생성',0],
- ['STA26',1,'메지로 맥퀸 (디저트)','🍰','UMA,CONSUMER,SCALING','인접 요리 하나 섭취. 영양 8 누적마다 스태미나 +30, 영구 +1',2],
+ ['STA26',1,'메지로 맥퀸 (디저트)','🍰','UMA,CONSUMER,SCALING','인접 요리 하나 섭취. 영양 8 누적마다 스태미나 +35, 영구 +1',2],
  ['WIS25',4,'영양사','📋','TOOL,FOOD_SUPPORT','인접 음식 섭취 시 영양가만큼 지능 획득',1],
  ['GUT25',3,'급식 당번','🍴','TOOL,FOOD_SUPPORT','인접 음식 하나당 자신의 생산 +1',0],
  ['POW24',2,'뷔페','🍽️','FACILITY,FOOD_SUPPORT','인접 음식의 스탯 섭취 보상 ×2 (중첩 없음)',3]
@@ -155,18 +155,18 @@ for(const [id,desc,extra] of [
 const INGREDIENTS=['SPD02','STA02','POW23','GUT24'], MEALS=['SPD09','POW06','POW10','STA23'], PREMIUM=['POW18','WIS24'];
 for(const [ids,tag,n] of [[INGREDIENTS,'INGREDIENT',1],[MEALS,'MEAL',3],[PREMIUM,'PREMIUM',7]])for(const id of ids){if(!D[id].tags.includes(tag))D[id].tags.push(tag);D[id].nutrition=n;}
 for(const [id,desc,r,tags] of [
- ['STA02','섭취 시 스태미나 +2',0,[]],['SPD09','섭취 시 스피드 +10',1,[]],['POW06','섭취 시 파워 +10',1,[]],['POW18','섭취 시 모든 스탯 +8',2,[]],
+ ['STA02','섭취 시 스태미나 +3',0,[]],['SPD09','섭취 시 스피드 +10',1,[]],['POW06','섭취 시 파워 +10',1,[]],['POW18','섭취 시 모든 스탯 +8',2,[]],
  ['STA03','성장 3회 달성 시 당근 2개로 변환',0,['FOOD_SOURCE']],
  ['STA08','성장 카운트 2회마다 당근 또는 감자 생성',1,['FOOD_SOURCE']],
  ['STA11','3회 등장마다 무작위 식재료 2개 생성',1,['FOOD_SOURCE']],
  ['STA19','인접 식재료 하나 복제 (완성 요리 제외)',1,['FOOD_SOURCE']],
- ['POW09','인접 식재료 2개로 일반 요리 제작, 모든 스탯 +3. 지정 레시피 우선',1,['CHEF']],
- ['POW13','인접 일반 요리 2개로 고급 요리 제작. 성공 시 모든 스탯 +6 및 파워 +8',2,['CHEF']],
+ ['POW09','인접 식재료 2개로 일반 요리 제작, 모든 스탯 +4. 지정 레시피 우선',1,['CHEF']],
+ ['POW13','인접 일반 요리 2개로 고급 요리 제작. 성공 시 모든 스탯 +8 및 파워 +8',2,['CHEF']],
  ['SPD15','인접 음식 최대 3개 섭취. 영양 2 누적마다 영구 +1',2,[]],
  ['POW17','인접 최고 영양 음식 하나 섭취. 식재료 ×2, 일반 요리 ×4, 고급 요리 ×6',2,[]],
  ['GUT18','인접 음식 하나 섭취. 처음 먹는 종류면 영구 +2, 매 식사 모든 스탯 +영양가의 2배',2,['SCALING']]
 ]){D[id].desc=desc;D[id].r=r;D[id].tags.push(...tags);}
-D.SPD02.desc='섭취 시 스피드 +2';D.POW10.desc='섭취 시 모든 스탯 +3';
+D.SPD02.desc='섭취 시 스피드 +3';D.POW10.desc='섭취 시 모든 스탯 +3';
 // Retired symbols retain stable IDs in D for legacy saves, but are never newly drafted/generated.
 const RETIRED=['SPD04','SPD05','STA06','WIS06','WIS11'];
 for(const id of RETIRED){D[id].retired=true;DB.splice(DB.findIndex(d=>d.id===id),1);}
@@ -301,7 +301,7 @@ function rem(q,why,consumer){if(!q||!active(q)||(why==='destroy'&&!tag(q,'BREAKA
  if(R(s,'canteen')&&!foodUsed){allGain(2);foodUsed=true;}
  let m=(R(s,'lunch')?2:1)*(R(s,'unlimitedmeal')?1.5:1)*(adj(q,v=>v.x.id==='POW24').length?2:1);
  const stat=(a,n)=>addGain(a,Math.floor(n*m)),all=n=>allGain(Math.floor(n*m));
- if(id==='SPD02')stat(0,2);if(id==='STA02')stat(1,2);if(id==='POW23')stat(2,2);if(id==='GUT24')stat(3,2);
+ if(id==='SPD02')stat(0,3);if(id==='STA02')stat(1,3);if(id==='POW23')stat(2,3);if(id==='GUT24')stat(3,3);
  if(id==='SPD09')stat(0,10);if(id==='POW06')stat(2,10);if(id==='POW10')all(3);if(id==='STA23'){stat(1,8);stat(3,6);}
  if(id==='POW18')all(8);if(id==='WIS24'){all(5);grow(consumer,1);}
  if(H(s,'food'))addGain(attr(q),2);
@@ -342,13 +342,13 @@ for(let q of actors.filter(v=>['POW13','POW09','SPD24'].includes(v.x.id)).sort((
  if(stored&&f.length){let v=f.find(v=>exactRecipe(stored,v.x.id,premium))||f[0];pair=[v];output=recipes(stored,v.x.id,premium);delete q.x.storedFood;}
  else if(f.length>=2){for(let i=0;i<f.length&&!pair;i++)for(let j=i+1;j<f.length;j++)if(exactRecipe(f[i].x.id,f[j].x.id,premium)){pair=[f[i],f[j]];break;}pair??=f.slice(0,2);output=recipes(pair[0].x.id,pair[1].x.id,premium);}
  else if(R(s,'cook')&&!stored&&f.length===1){if(rem(f[0],'cook')){q.x.storedFood=f[0].x.id;say(D[id].name+' 재료 보관: '+D[f[0].x.id].name);}}
- if(pair&&pair.every(v=>rem(v,'cook'))){spawn(output);if(premium){allGain(6);addGain(2,8);}else allGain(3);}
+ if(pair&&pair.every(v=>rem(v,'cook'))){spawn(output);if(premium){allGain(8);addGain(2,8);}else allGain(4);}
 }
 // Treatment happens after exposure and penalties; no retroactive cancellation.
 for(let q of actors.filter(q=>q.x.id==='GUT10'))for(let v of choose(recoverable(q).filter(v=>v.x.id==='GUT04'),1)){source=q;if(rem(v,'cleanse'))grow(q,1)}
 // Recyclers claim adjacent scrap before destroyers; no competing double consumption.
 for(let q of actors.filter(q=>q.x.id==='POW08'&&active(q))){source=q;if(rem(pick(s,available(q,v=>v.x.id==='POW05')),'consume',q)){spawn('POW04');if(R(s,'recycle'))spawn('POW04');}}
-for(let q of actors){source=q;if(!active(q))continue;let id=q.x.id;let foods=()=>available(q,v=>tag(v,'FOOD'));let consume=(v)=>rem(v,'consume',q);let credit=(n,threshold,reward)=>{let total=(q.x.nutritionCredit||0)+n;let levels=Math.floor(total/threshold);q.x.nutritionCredit=total%threshold;if(levels)reward(levels);};switch(id){case 'SPD15':{let n=0;choose(foods(),3+Number(R(s,'bigplate'))).forEach(v=>{if(consume(v))n+=nutritionOf(s,v.x.id)});if(n)credit(n,2,k=>grow(q,k));break;}case 'STA05':{let v=pick(s,recoverable(q));if(rem(v,'cleanse'))rem(q,'expire');break}case 'STA15':{let v=globalMature()[0];if(rem(v,'cleanse'))grow(q,1);v=recoverable(q).sort((a,b)=>stressOf(b.x)-stressOf(a.x))[0];if(rem(v,'cleanse'))grow(q,1);break}case 'STA22':rem(globalMature()[0],'cleanse');break;case 'POW08':break;case 'POW09':case 'POW13':case 'SPD24':break;case 'POW15':choose(available(q,v=>tag(v,'BREAKABLE')),2+Number(R(s,'hammer'))).forEach(v=>{if(rem(v,'destroy'))grow(q,base(v.x))});break;case 'POW16':{let hits=0;choose(available(q,v=>tag(v,'BREAKABLE')),1+Number(R(s,'hammer'))).forEach(v=>{if(rem(v,'destroy'))hits++});if(hits)q.mul*=3;break}case 'POW17':{let v=foods().sort((a,b)=>nutritionOf(s,b.x.id)-nutritionOf(s,a.x.id))[0];if(consume(v))mult([q],tag(v,'PREMIUM')?6:tag(v,'MEAL')?4:2);break}case 'STA26':{let v=pick(s,foods().filter(v=>!tag(v,'INGREDIENT')));if(consume(v))credit(nutritionOf(s,v.x.id),8,k=>{addGain(1,30*k);grow(q,k)});break}case 'POW19':choose(available(q,v=>tag(v,'BREAKABLE')),3+Number(R(s,'hammer'))).forEach(v=>{if(rem(v,'destroy'))grow(q,2)});break;case 'POW20':case 'WIS15':{if(id==='POW20'&&!match(q))break;let v=pick(s,available(q,v=>basic(v)));if(v){let p=DB.filter(d=>d.a===D[v.x.id].a&&!d.generated&&(id==='POW20'?d.r>=2:d.r===1));transform(v,pick(s,p).id)}break}case 'GUT14':if(q.x.count%3===0){let v=pick(s,recoverable(q).filter(v=>v.x.id!=='GUT02'));if(v)transform(v,'GUT02')}break;case 'GUT17':{let f=actors.filter(v=>active(v)&&tag(v,'NEGATIVE'));if(f.length>=2&&rem(globalMature().find(v=>stressOf(v.x)>=3),'cleanse'))grow(q,3);break}case 'GUT18':{let f=foods(),known=q.x.mealHistory||[];let v=pick(s,f.filter(v=>!known.includes(v.x.id)))||pick(s,f);if(consume(v)){if(!known.includes(v.x.id)){known.push(v.x.id);q.x.mealHistory=known;grow(q,2);}allGain(nutritionOf(s,v.x.id)*2);}break}case 'WIS07':rem(globalMature()[0],'cleanse');break;case 'WIS04':s.reroll++;rem(q,'expire');break;}}
+for(let q of actors){source=q;if(!active(q))continue;let id=q.x.id;let foods=()=>available(q,v=>tag(v,'FOOD'));let consume=(v)=>rem(v,'consume',q);let credit=(n,threshold,reward)=>{let total=(q.x.nutritionCredit||0)+n;let levels=Math.floor(total/threshold);q.x.nutritionCredit=total%threshold;if(levels)reward(levels);};switch(id){case 'SPD15':{let n=0;choose(foods(),3+Number(R(s,'bigplate'))).forEach(v=>{if(consume(v))n+=nutritionOf(s,v.x.id)});if(n)credit(n,2,k=>grow(q,k));break;}case 'STA05':{let v=pick(s,recoverable(q));if(rem(v,'cleanse'))rem(q,'expire');break}case 'STA15':{let v=globalMature()[0];if(rem(v,'cleanse'))grow(q,1);v=recoverable(q).sort((a,b)=>stressOf(b.x)-stressOf(a.x))[0];if(rem(v,'cleanse'))grow(q,1);break}case 'STA22':rem(globalMature()[0],'cleanse');break;case 'POW08':break;case 'POW09':case 'POW13':case 'SPD24':break;case 'POW15':choose(available(q,v=>tag(v,'BREAKABLE')),2+Number(R(s,'hammer'))).forEach(v=>{if(rem(v,'destroy'))grow(q,base(v.x))});break;case 'POW16':{let hits=0;choose(available(q,v=>tag(v,'BREAKABLE')),1+Number(R(s,'hammer'))).forEach(v=>{if(rem(v,'destroy'))hits++});if(hits)q.mul*=3;break}case 'POW17':{let v=foods().sort((a,b)=>nutritionOf(s,b.x.id)-nutritionOf(s,a.x.id))[0];if(consume(v))mult([q],tag(v,'PREMIUM')?6:tag(v,'MEAL')?4:2);break}case 'STA26':{let v=pick(s,foods().filter(v=>!tag(v,'INGREDIENT')));if(consume(v))credit(nutritionOf(s,v.x.id),8,k=>{addGain(1,35*k);grow(q,k)});break}case 'POW19':choose(available(q,v=>tag(v,'BREAKABLE')),3+Number(R(s,'hammer'))).forEach(v=>{if(rem(v,'destroy'))grow(q,2)});break;case 'POW20':case 'WIS15':{if(id==='POW20'&&!match(q))break;let v=pick(s,available(q,v=>basic(v)));if(v){let p=DB.filter(d=>d.a===D[v.x.id].a&&!d.generated&&(id==='POW20'?d.r>=2:d.r===1));transform(v,pick(s,p).id)}break}case 'GUT14':if(q.x.count%3===0){let v=pick(s,recoverable(q).filter(v=>v.x.id!=='GUT02'));if(v)transform(v,'GUT02')}break;case 'GUT17':{let f=actors.filter(v=>active(v)&&tag(v,'NEGATIVE'));if(f.length>=2&&rem(globalMature().find(v=>stressOf(v.x)>=3),'cleanse'))grow(q,3);break}case 'GUT18':{let f=foods(),known=q.x.mealHistory||[];let v=pick(s,f.filter(v=>!known.includes(v.x.id)))||pick(s,f);if(consume(v)){if(!known.includes(v.x.id)){known.push(v.x.id);q.x.mealHistory=known;grow(q,2);}allGain(nutritionOf(s,v.x.id)*2);}break}case 'WIS07':rem(globalMature()[0],'cleanse');break;case 'WIS04':s.reroll++;rem(q,'expire');break;}}
 // Food production is deliberately after all eat/cook claims.
 const harvest=(q,id)=>{spawn(id);if(tag(q,'PLANT')&&R(s,'basket')&&rand(s)<.25)spawn(id);};
 for(let q of actors){if(!active(q))continue;source=q;let k=q.x.count;switch(q.x.id){

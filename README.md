@@ -1,3 +1,7 @@
+# v0.20.2 — Minor food reward buff
+
+Raw ingredient stat rewards +2 → +3; ordinary cooking all stats +3 → +4; premium cooking all stats +6 → +8 (power +8 unchanged); dessert McQueen charge stamina +30 → +35. Growth, nutrition, multipliers, food caps, generation and other archetypes unchanged. Startup recovery and animation retained. Regression assertions: 12939. Same-seed 150-run food policies (no removal optimization): [{"version":"0.20.1","mode":"direct","N":150,"wins":0,"meanTurns":35.64,"median24":208,"median48":814,"reached48":29,"median72":null,"reached72":0},{"version":"0.20.1","mode":"cooking","N":150,"wins":0,"meanTurns":36.52,"median24":213,"median48":780,"reached48":31,"median72":null,"reached72":0},{"version":"0.20.2","mode":"direct","N":150,"wins":0,"meanTurns":36.84,"median24":208,"median48":810,"reached48":34,"median72":null,"reached72":0},{"version":"0.20.2","mode":"cooking","N":150,"wins":0,"meanTurns":37.8,"median24":216,"median48":760,"reached48":38,"median72":null,"reached72":0}]. Browser deployment not tested.
+
 # v0.20.1 — startup recovery hotfix
 
 Adds save validation, recoverable race-index repair, original-save backup before fallback, visible initialization error handling and cache-busted scripts. No game engine or balance change. Root cause of reported user's blank screen not confirmed: malformed save fields reproduced identical startup failure; valid saves passed mock-DOM startup. No live browser/network access in this test. Run `node ui.test.js` and `node test.js`.
