@@ -1,3 +1,12 @@
+# Luck be a Trainer v0.15 — Adversity & Recovery
+Open index.html together with game.js and ui.js. No build or dependencies.
+- 112 symbols / 44 relics. Campaign and endless cutoffs unchanged.
+- Destruction still targets BREAKABLE; NEGATIVE cannot be destroyed. Adversity status exposure is tracked separately (0–4), increments only on unsuppressed appearances with a relevant target, and recovery normally requires 2 exposures. Penalty still applies on recovery turn. Training failure expires after 2 exposures with no recovery reward unless treated. Manual removal and spa are not recovery.
+- Recovery grants status attribute n×(n+1) for n exposures (2, 6, 12, 20); first successful recovery per turn generates a temporary recovery token (GUT22). Resilience and recovery logs reward exposure and recovery. Recovery tokens double adjacent stress sources, creating feedback into the next training cycle. Draft choices include a missing common/uncommon adversity role (source, payoff, healer) when an adversity deck is detected; new specialized relics only enter rewards for such decks unless all ordinary relics are exhausted. Adversity relic preference preserves destruction preference.
+- New save key lbt_v015_adversity; old v0.14 save remains separate. No migration.
+- Run node test.js for regression tests. Browser runtime and balance require additional playtesting.
+
+## Previous release
 # Luck be a Trainer v0.14 — Destruction & Relics
 
 Open `index.html` with the two JS files in a modern browser, or upload the folder contents to GitHub Pages. The separate `LBT_Prototype_v0.14.html` is standalone. No build step, network, or external assets needed.
@@ -16,3 +25,6 @@ Open `index.html` with the two JS files in a modern browser, or upload the folde
 
 ## Tests
 `node test.js`: 300 seeded runs, forced 55-stage progression including full relic collection, endless failure, exact locked-board destruction/recycling/relic effect tests, trace totals, no double destruction, target protection, cap checks. Browser file navigation blocked by environment; browser smoke uses injected standalone HTML and mock localStorage. Real device persistence unverified.
+
+## v0.15 validation
+All v0.14 regression tests and new adversity fixtures passed in the JS execution environment. Simple rarity-policy baseline: 24/300 campaign clears (8.0%), lower than v0.14 63/300 (21%). Cutoffs unchanged. No real browser execution this revision.

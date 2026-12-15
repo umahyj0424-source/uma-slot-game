@@ -30,4 +30,26 @@ let steady=fixture([[1,'SPD01']],['steady','balance','starter']);fire(steady);as
 let study=fixture([[1,'STA13']],['study']);fire(study);assert.equal(uid(study,'STA13').bonus,2);
 let bingo=fixture([0,5,10,15].map(i=>[i,'SPD01']),['bingostar']);fire(bingo);assert.equal(bingo.gain[1],2); // spd and basic
 let rewards=fixture([[0,'POW15']]);rewards.phase='race';rewards.turn=6;rewards.stats=Array(5).fill(1000);g.runRace(rewards);assert(rewards.relChoices.some(id=>['hammer','magnet','supply','gloves','scrapbook','crusher','recycle','reinforce','repair','craft'].includes(id)));
-assert.equal(g.DB.length,105);assert.equal(g.REL.length,36);console.log('destruction targeting, caps, recycling, new symbols, new relics and trace totals passed');
+assert.equal(g.DB.length,112);assert.equal(g.REL.length,44);console.log('destruction targeting, caps, recycling, new symbols, new relics and trace totals passed');
+
+ // v0.15 locked-board adversity tests.
+function exposure(s,id,age){uid(s,id).stress=age;return s;}
+function recoveries(t){return t.filter(e=>e.type==='remove'&&e.why==='cleanse');}
+let early=fixture([[6,'STA22'],[7,'GUT02'],[8,'GUT06']]);
+assert.equal(recoveries(fire(early)).length,0);assert.equal(uid(early,'GUT02').stress,1);
+let late=exposure(fixture([[6,'STA22'],[7,'GUT02'],[8,'GUT06'],[12,'WIS23']]),'GUT02',2);
+let lt=fire(late);assert.equal(recoveries(lt).length,1);assert.equal(recoveries(lt)[0].stress,3);
+assert.equal(count(late,'GUT02'),0);assert.equal(count(late,'GUT22'),1);assert.equal(uid(late,'WIS23').bonus,6);
+let protection=fixture([[6,'WIS20'],[7,'GUT02'],[8,'GUT06']]);fire(protection);assert.equal(uid(protection,'GUT02').stress,0);
+let separate=fixture([[6,'POW15'],[7,'GUT02'],[5,'POW02']]);let st=fire(separate);assert.equal(breaks(st).length,1);assert.equal(count(separate,'GUT02'),1);assert.equal(count(separate,'GUT22'),0);
+let fail=exposure(fixture([[3,'GUT04'],[8,'GUT01']]),'GUT04',1);let ft=fire(fail);assert.equal(count(fail,'GUT04'),0);assert.equal(recoveries(ft).length,0);assert.equal(count(fail,'GUT22'),0);
+let quick=fixture([[6,'STA22'],[7,'GUT02']],['restticket','recoverylog','rebound','rehab']);let qt=fire(quick);assert.equal(recoveries(qt).length,1);assert.equal(uid(quick,'STA22').bonus,1);assert.equal(count(quick,'GUT22'),1);
+let reward=fixture([[6,'GUT22',0,1]],['aftercare']);fire(reward);assert.equal(count(reward,'GUT22'),1);
+let both=fixture([[6,'POW15'],[7,'GUT08']]);both.phase='race';both.turn=6;both.stats=Array(5).fill(1000);g.runRace(both);assert(both.relChoices.some(id=>['hammer','magnet','supply','gloves','scrapbook','crusher','recycle','reinforce','repair','craft'].includes(id)));assert(both.relChoices.some(id=>['stressplan','recoverylog','restticket','rebound','nightlamp','resolve','rehab','aftercare','med','spa'].includes(id)));
+console.log('adversity lifecycle tests passed');
+
+let healingOffer=fixture([[6,'GUT08']]);for(let i=0;i<50;i++)assert(g.offer(healingOffer).some(id=>g.D[id].tags.includes('RECOVERY')));
+let normalRewards=fixture([[6,'SPD01']]);normalRewards.phase='race';normalRewards.turn=6;normalRewards.stats=Array(5).fill(1000);g.runRace(normalRewards);assert(normalRewards.relChoices.every(id=>!['stressplan','recoverylog','restticket','rebound','nightlamp','resolve','rehab','aftercare'].includes(id)));
+console.log('adversity draft support passed');
+
+let feedback=fixture([[6,'GUT22'],[7,'POW22']]);fire(feedback);assert.equal(production(feedback,'POW22'),16);console.log('recovery feedback passed');
