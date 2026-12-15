@@ -102,13 +102,13 @@ console.log('v0.19.1 two multipliers and unchanged status generation passed');
 let cookOnly=fixture([[6,'POW09'],[5,'SPD02'],[7,'SPD02']],['canteen','lunch']);
 let ct=fire(cookOnly);assert.equal(ct.filter(e=>e.type==='remove'&&e.why==='cook').length,2);assert.equal(count(cookOnly,'SPD09'),1);assert.equal(cookOnly.gain[0],4);assert.equal(cookOnly.gain[1],4);
 let premium=fixture([[6,'POW13'],[5,'SPD09'],[7,'STA23'],[11,'SPD15']]);let pt=fire(premium);assert.equal(count(premium,'WIS24'),1);assert.equal(pt.filter(e=>e.type==='remove'&&e.why==='consume').length,0);assert.equal(uid(premium,'SPD15').bonus,0);
-let rawOguri=fixture([[6,'SPD15'],[5,'SPD02'],[7,'STA02'],[11,'POW23']]);fire(rawOguri);assert.equal(uid(rawOguri,'SPD15').bonus,3);
+let rawOguri=fixture([[6,'SPD15'],[5,'SPD02'],[7,'STA02'],[11,'POW23']]);fire(rawOguri);assert.equal(uid(rawOguri,'SPD15').bonus,4);
 let highOguri=fixture([[6,'SPD15'],[7,'POW18']]);fire(highOguri);assert.equal(uid(highOguri,'SPD15').bonus,7);assert.equal(uid(highOguri,'SPD15').nutritionCredit,0);
 let copying=fixture([[6,'STA19'],[7,'POW18'],[5,'SPD02']]);fire(copying);assert.equal(count(copying,'POW18'),1);assert.equal(count(copying,'SPD02'),2);
 let storing=fixture([[6,'POW09'],[7,'SPD02']],['cook']);fire(storing);assert.equal(uid(storing,'POW09').storedFood,'SPD02');assert.equal(count(storing,'SPD09'),0);
 let stored2=fixture([[6,'POW09'],[7,'SPD02']],['cook']);uid(stored2,'POW09').storedFood='SPD02';fire(stored2);assert.equal(count(stored2,'SPD09'),1);assert.equal(uid(stored2,'POW09').storedFood,undefined);
 let amazon=fixture([[2,'POW17'],[1,'SPD02'],[3,'POW18']]);fire(amazon);assert.equal(production(amazon,'POW17'),12);assert.equal(count(amazon,'SPD02'),1);
-let special=fixture([[6,'GUT18'],[7,'SPD02']]);fire(special);assert.equal(uid(special,'GUT18').bonus,3);
+let special=fixture([[6,'GUT18'],[7,'SPD02']]);fire(special);assert.equal(uid(special,'GUT18').bonus,4);
 let repeatMeal=fixture([[6,'GUT18'],[7,'SPD02']]);uid(repeatMeal,'GUT18').mealHistory=['SPD02'];fire(repeatMeal);assert.equal(uid(repeatMeal,'GUT18').bonus,0);
 let dessert=fixture([[6,'STA26'],[7,'POW18']]);uid(dessert,'STA26').nutritionCredit=3;fire(dessert);assert.equal(uid(dessert,'STA26').bonus,1);assert.equal(uid(dessert,'STA26').nutritionCredit,2);
 let buffet=fixture([[6,'SPD15'],[7,'SPD09'],[8,'POW24'],[12,'WIS25']],['lunch','unlimitedmeal','recipebook']);fire(buffet);assert.equal(uid(buffet,'SPD15').bonus,4);assert.equal(buffet.gain[0],65);assert.equal(buffet.gain[4],5);
@@ -122,14 +122,19 @@ let foodDraft=fixture([[6,'STA08']]);foodDraft.turn=4;let got=0;for(let i=0;i<30
 let foodReward=fixture([[6,'STA08']]);foodReward.phase='race';foodReward.turn=6;foodReward.stats=Array(5).fill(1000);g.runRace(foodReward);assert(foodReward.relChoices.some(id=>['recipebook','bigplate','fridge','fooddelivery','masterchef','basket','dietplan','goldspoon','unlimitedmeal','dininghall'].includes(id)));
 console.log('food stock, chef reward and targeted offers passed');
 
-let foodBuff=fixture([[6,'SPD15'],[5,'SPD02'],[7,'STA02'],[11,'POW23']]);let fb=fire(foodBuff);assert.equal(uid(foodBuff,'SPD15').bonus,3);assert.equal(foodBuff.gain[1],3);assert.equal(foodBuff.gain[2],3);
+let foodBuff=fixture([[6,'SPD15'],[5,'SPD02'],[7,'STA02'],[11,'POW23']]);let fb=fire(foodBuff);assert.equal(uid(foodBuff,'SPD15').bonus,4);assert.equal(foodBuff.gain[1],3);assert.equal(foodBuff.gain[2],3);
 let dessertBuff=fixture([[6,'STA26'],[7,'POW18']]);uid(dessertBuff,'STA26').nutritionCredit=1;let dbt=fire(dessertBuff);assert(dbt.some(e=>e.type==='gain'&&e.a===1&&e.value===35));
 console.log('v0.20.2 food flat rewards passed');
 
 let farm=fixture([[6,'POW13'],[5,'SPD02'],[7,'STA02'],[16,'STA24'],[1,'STA08'],[19,'SPD01']]);farm.farmCredit=1;let ft2=fire(farm);
-assert.equal(farm.farmBonus,2);assert.equal(farm.farmCredit,0);assert.equal(ft2.filter(e=>e.type==='remove'&&e.why==='consume').length,2);assert.equal(production(farm,'STA24'),6);assert.equal(production(farm,'STA08'),6);assert.equal(production(farm,'SPD01'),1);
-let future=fixture([[1,'STA25'],[0,'SPD23'],[16,'STA03'],[19,'STA19']]);future.farmBonus=farm.farmBonus;uid(future,'STA03').charge=2;fire(future);assert.equal(production(future,'STA25'),6);assert.equal(production(future,'SPD23'),6);assert.equal(production(future,'STA03'),6);assert.equal(production(future,'STA19'),1);assert.equal(uid(future,'SPD02').bonus,0);
+assert.equal(farm.farmBonus,3);assert.equal(farm.farmCredit,0);assert.equal(ft2.filter(e=>e.type==='remove'&&e.why==='consume').length,2);assert.equal(production(farm,'STA24'),8);assert.equal(production(farm,'STA08'),8);assert.equal(production(farm,'SPD01'),1);
+let future=fixture([[1,'STA25'],[0,'SPD23'],[16,'STA03'],[19,'STA19']]);future.farmBonus=farm.farmBonus;uid(future,'STA03').charge=2;fire(future);assert.equal(production(future,'STA25'),8);assert.equal(production(future,'SPD23'),8);assert.equal(production(future,'STA03'),8);assert.equal(production(future,'STA19'),1);assert.equal(uid(future,'SPD02').bonus,0);
 assert.equal(premium.farmBonus,0);assert.equal(chefReward.farmBonus,0);
-let mealRepeat=fixture([[6,'GUT18'],[7,'POW18']]);uid(mealRepeat,'GUT18').mealHistory=['POW18'];let mrt=fire(mealRepeat);assert.equal(uid(mealRepeat,'GUT18').bonus,1);assert.equal(uid(mealRepeat,'GUT18').nutritionCredit,1);assert(mrt.some(e=>e.type==='allGain'&&e.value===21));
-let saveFarm=JSON.parse(JSON.stringify(farm));assert.equal(saveFarm.farmBonus,2);assert.equal(saveFarm.farmCredit,0);
+let mealRepeat=fixture([[6,'GUT18'],[7,'POW18']]);uid(mealRepeat,'GUT18').mealHistory=['POW18'];let mrt=fire(mealRepeat);assert.equal(uid(mealRepeat,'GUT18').bonus,1);assert.equal(uid(mealRepeat,'GUT18').nutritionCredit,2);assert(mrt.some(e=>e.type==='allGain'&&e.value===21));
+let saveFarm=JSON.parse(JSON.stringify(farm));assert.equal(saveFarm.farmBonus,3);assert.equal(saveFarm.farmCredit,0);
 console.log('v0.20.3 cultivation and eater growth passed');
+
+let twoMeals=fixture([[6,'SPD15'],[5,'SPD02'],[7,'STA02']]);fire(twoMeals);assert.equal(uid(twoMeals,'SPD15').bonus,2);
+let oldFarm=fixture([[6,'POW13'],[5,'SPD02'],[16,'STA24']]);oldFarm.farmBonus=8;oldFarm.farmCredit=2;fire(oldFarm);assert.equal(oldFarm.farmBonus,11);assert.equal(oldFarm.farmCredit,0);
+let repeat5=fixture([[6,'GUT18'],[7,'SPD02']]);uid(repeat5,'GUT18').mealHistory=['SPD02'];uid(repeat5,'GUT18').nutritionCredit=4;fire(repeat5);assert.equal(uid(repeat5,'GUT18').bonus,1);assert.equal(uid(repeat5,'GUT18').nutritionCredit,0);
+console.log('v0.20.4 targeted growth tuning passed');

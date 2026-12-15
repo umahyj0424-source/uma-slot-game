@@ -1,3 +1,7 @@
+# v0.20.4 — Targeted gourmet growth buff
+
+Oguri: extra permanent +1 when at least 3 actual foods are eaten in a turn. Special Week: new food +3 → +4; repeated-food nutrition threshold 6 → 5. Akebono: shared farm bonus +2 → +3 per 3 actual foods eaten; existing farm bonus and progress retained, no retroactive adjustment. Generation, cooking, nutrition values, multipliers and other archetype effects unchanged. Regression assertions: 13571.
+
 # v0.20.3 — Gourmet cultivation and growth
 
 Oguri grows +1 per nutrition instead of per 2. Special Week gains +3 for new foods, +1 per 6 repeated-food nutrition, and all stats +3×nutrition per meal. Akebono retains premium cooking; only on turns without successful premium cooking, eats up to 2 adjacent foods in normal consumer phase. Each 3 actual foods eaten by Akebono permanently adds +2 flat production to primary food sources (seed, field, paddy, ranch, cafeteria, delivery), including future copies. Shared farm state survives saves and removal, but does not transfer to transformed food; no generation or multiplier changes. Other builds, animation, race targets, and startup safeguards retained. Regression assertions: 13434.
