@@ -1,3 +1,7 @@
+# v0.19.1 — Minor multiplier adjustment
+
+Overtraining (GUT08) ×3 → ×2.5; risky sprint (SPD22) ×2.5 → ×2. All other engine behavior, growth, recovery, generation and penalties unchanged. High-intensity weights (POW22) remains ×3. UI JS unchanged; cache-busting script URLs updated. Save key unchanged. Regression assertions: 13607. Browser deployment not tested.
+
 # v0.19 — Adversity growth tuning
 
 Recovery-linked permanent growth only: source exposure credits 4→+1, max +1 per turn; resilience 3→+1 max +2; recovery log 2→+1 max +3. Remaining fractional credit persists, excess complete credits above cap discarded. Migraine blocks growth and credit accumulation. Super Creek +1 per recovery; Doto +3 per recovery; Taishin conditional +1. Relic growth, production multipliers, recovery rewards, status penalties, other archetypes and race thresholds unchanged. v0.18.1 animation implementation retained. Save key unchanged, previous stats and bonuses preserved. Engine regression assertions: 13634. UI syntax verified, browser playtest not performed.

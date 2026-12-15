@@ -56,7 +56,7 @@ let feedback=fixture([[6,'GUT22'],[7,'POW22']]);fire(feedback);assert.equal(prod
 
 let distant=exposure(fixture([[0,'STA22'],[19,'GUT02'],[18,'GUT01'],[2,'POW22'],[4,'WIS23']]),'GUT02',1);
 let dt=fire(distant);assert.equal(recoveries(dt).length,1);assert.equal(distant.momentum,2);assert.equal(uid(distant,'POW22').bonus,0);assert.equal(uid(distant,'WIS23').bonus,1);assert(dt.some(e=>e.type==='allGain'&&e.value===6));
-let momentum=fixture([[2,'POW22'],[19,'SPD22']]);momentum.momentum=4;fire(momentum);assert.equal(momentum.momentum,0);assert.equal(production(momentum,'POW22'),12);assert.equal(production(momentum,'SPD22'),5);
+let momentum=fixture([[2,'POW22'],[19,'SPD22']]);momentum.momentum=4;fire(momentum);assert.equal(momentum.momentum,0);assert.equal(production(momentum,'POW22'),12);assert.equal(production(momentum,'SPD22'),4);
 let hold=fixture([[0,'SPD01']]);hold.momentum=4;fire(hold);assert.equal(hold.momentum,4);
 let capped=fixture([[0,'GUT08',0,1],...[1,2,3,4,5,6].map(i=>[i,'GUT02'])]);fire(capped);assert.equal(count(capped,'GUT02'),6);
 console.log('v0.16 global recovery, momentum, feedback and cap passed');
@@ -75,7 +75,7 @@ let protectedStatus=fixture([[6,'WIS20'],[7,'GUT02'],[8,'GUT01',99]]);fire(prote
 console.log('growth block, stacking, and suppression passed');
 
  // v0.18: source growth and multipliers tuned without changing penalty or recovery rewards.
-let over=fixture([[3,'GUT08',34]]);over.momentum=4;fire(over);assert.equal(production(over,'GUT08'),420);
+let over=fixture([[3,'GUT08',34]]);over.momentum=4;fire(over);assert.equal(production(over,'GUT08'),350);
 let multi=fixture([[0,'STA15'],[1,'GUT02'],[5,'GUT02'],[18,'GUT08'],[17,'POW22']]);
 multi.deck.filter(x=>x.id==='GUT02').forEach(x=>x.stress=3);
 let mt=fire(multi);assert.equal(recoveries(mt).length,2);assert.equal(multi.momentum,8);assert.equal(uid(multi,'GUT08').bonus,1);assert.equal(uid(multi,'POW22').bonus,1);assert.equal(mt.filter(e=>e.type==='allGain'&&e.value===12).length,2);
@@ -92,3 +92,8 @@ assert.equal(uid(carry,'POW22').bonus,1);assert.equal(uid(carry,'POW22').sourceR
 let blockedCredit=exposure(fixture([[0,'STA22'],[19,'GUT02'],[18,'GUT01'],[2,'POW22'],[7,'GUT03']]),'GUT02',3);
 fire(blockedCredit);assert.equal(uid(blockedCredit,'POW22').bonus,0);assert.equal(uid(blockedCredit,'POW22').sourceRecoveryCredit||0,0);
 console.log('v0.19 recovery growth credits, caps and blocked growth passed');
+
+let tune=fixture([[0,'SPD22',9,1],[3,'GUT08',9,1],[2,'POW22',9,1]]);
+fire(tune);assert.equal(production(tune,'SPD22'),40);assert.equal(production(tune,'GUT08'),50);assert.equal(production(tune,'POW22'),60);
+assert.equal(count(tune,'GUT03'),1);assert.equal(count(tune,'GUT02'),1);assert.equal(count(tune,'GUT04'),1);
+console.log('v0.19.1 two multipliers and unchanged status generation passed');
