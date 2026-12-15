@@ -1,3 +1,12 @@
+# Luck be a Trainer v0.18 — Adversity Balance
+
+- Overtraining and high-intensity weights ×4 → ×3, risky sprint ×3 → ×2.5, Taishin own growth +3 → +2 and multiplier ×3 → ×2.5.
+- Shared source growth on recovery: min(8,2×exposure) → min(2,ceil(exposure/2)); separate relic growth remains. Momentum multiplier 1+0.5×spent → 1+0.25×spent (max ×2).
+- Recovery token ×2, all-stat recovery rewards, negative penalties, generation frequencies, recovery thresholds, destruction, and race cutoffs unchanged.
+- Same save key; previously acquired growth and stats are retained. Start a new run for a clean balance comparison.
+- Targeted adversity policy, 200 identical seeds: v0.17 110 clears (55%), v0.18 53 (26.5%); median reached-turn-30 score 597 → 450; median highest source bonus at turn 30 +20 → +6; median reached-URA score 5474 → 3256. Median scores include only runs reaching the checkpoint.
+- Regression: 14880 assertions passed. JS execution and UI syntax verified; actual browser playtest not performed.
+
 # Luck be a Trainer v0.17 — Adversity Risk
 
 Only negative status penalties strengthened; recovery, momentum, growth, sources, destruction and race cutoffs unchanged. Fatigue: adjacent flat -1 and ×0.5. Migraine: adjacent ×0.5, blocks all adjacent permanent growth while active. Failure: own column ×0.2, other columns ×0.65. Night habit: own column ×0.4, other columns ×0.75; night lamp mitigates to ×0.8/×0.95. Existing suppression and expiration rules retained. Save key unchanged (v0.16 compatible). Tests run in JS execution environment; no browser playtest.

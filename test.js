@@ -52,18 +52,18 @@ let healingOffer=fixture([[6,'GUT08']]);for(let i=0;i<50;i++)assert(g.offer(heal
 let normalRewards=fixture([[6,'SPD01']]);normalRewards.phase='race';normalRewards.turn=6;normalRewards.stats=Array(5).fill(1000);g.runRace(normalRewards);assert(normalRewards.relChoices.every(id=>!['stressplan','recoverylog','restticket','rebound','nightlamp','resolve','rehab','aftercare'].includes(id)));
 console.log('adversity draft support passed');
 
-let feedback=fixture([[6,'GUT22'],[7,'POW22']]);fire(feedback);assert.equal(production(feedback,'POW22'),16);console.log('recovery feedback passed');
+let feedback=fixture([[6,'GUT22'],[7,'POW22']]);fire(feedback);assert.equal(production(feedback,'POW22'),12);console.log('recovery feedback passed');
 
 let distant=exposure(fixture([[0,'STA22'],[19,'GUT02'],[18,'GUT01'],[2,'POW22'],[4,'WIS23']]),'GUT02',1);
-let dt=fire(distant);assert.equal(recoveries(dt).length,1);assert.equal(distant.momentum,2);assert.equal(uid(distant,'POW22').bonus,4);assert.equal(uid(distant,'WIS23').bonus,4);assert(dt.some(e=>e.type==='allGain'&&e.value===6));
-let momentum=fixture([[2,'POW22'],[19,'SPD22']]);momentum.momentum=4;fire(momentum);assert.equal(momentum.momentum,0);assert.equal(production(momentum,'POW22'),24);assert.equal(production(momentum,'SPD22'),9);
+let dt=fire(distant);assert.equal(recoveries(dt).length,1);assert.equal(distant.momentum,2);assert.equal(uid(distant,'POW22').bonus,1);assert.equal(uid(distant,'WIS23').bonus,4);assert(dt.some(e=>e.type==='allGain'&&e.value===6));
+let momentum=fixture([[2,'POW22'],[19,'SPD22']]);momentum.momentum=4;fire(momentum);assert.equal(momentum.momentum,0);assert.equal(production(momentum,'POW22'),12);assert.equal(production(momentum,'SPD22'),5);
 let hold=fixture([[0,'SPD01']]);hold.momentum=4;fire(hold);assert.equal(hold.momentum,4);
 let capped=fixture([[0,'GUT08',0,1],...[1,2,3,4,5,6].map(i=>[i,'GUT02'])]);fire(capped);assert.equal(count(capped,'GUT02'),6);
 console.log('v0.16 global recovery, momentum, feedback and cap passed');
 
  // v0.17 negative penalties, all positive effects unchanged.
 let fatigue=fixture([[6,'GUT02'],[7,'POW01',99],[19,'WIS01',99]]);fire(fatigue);assert.equal(production(fatigue,'POW01'),99);assert.equal(production(fatigue,'WIS01'),200);
-let migraine=fixture([[6,'GUT03'],[7,'POW22',99],[8,'WIS23'],[19,'WIS01',99]]);fire(migraine);assert.equal(production(migraine,'POW22'),400);assert.equal(production(migraine,'WIS01'),200);
+let migraine=fixture([[6,'GUT03'],[7,'POW22',99],[8,'WIS23'],[19,'WIS01',99]]);fire(migraine);assert.equal(production(migraine,'POW22'),300);assert.equal(production(migraine,'WIS01'),200);
 let failed=fixture([[2,'GUT04'],[7,'POW01',99],[19,'WIS01',99]]);fire(failed);assert.equal(production(failed,'POW01'),40);assert.equal(production(failed,'WIS01'),130);
 let night=fixture([[2,'WIS22'],[7,'POW01',99],[19,'WIS01',99]]);fire(night);assert.equal(production(night,'POW01'),80);assert.equal(production(night,'WIS01'),150);
 let lit=fixture([[2,'WIS22'],[7,'POW01',99],[19,'WIS01',99]],['nightlamp']);fire(lit);assert.equal(production(lit,'POW01'),160);assert.equal(production(lit,'WIS01'),190);
@@ -73,3 +73,11 @@ let blocked=fixture([[6,'GUT03'],[1,'STA13']]);fire(blocked);assert.equal(uid(bl
 let stacked=fixture([[1,'GUT02'],[6,'GUT02'],[7,'POW01',99]]);fire(stacked);assert.equal(production(stacked,'POW01'),49);
 let protectedStatus=fixture([[6,'WIS20'],[7,'GUT02'],[8,'GUT01',99]]);fire(protectedStatus);assert.equal(production(protectedStatus,'GUT01'),200);assert.equal(uid(protectedStatus,'GUT02').stress,0);
 console.log('growth block, stacking, and suppression passed');
+
+ // v0.18: source growth and multipliers tuned without changing penalty or recovery rewards.
+let over=fixture([[3,'GUT08',34]]);over.momentum=4;fire(over);assert.equal(production(over,'GUT08'),420);
+let multi=fixture([[0,'STA15'],[1,'GUT02'],[5,'GUT02'],[18,'GUT08'],[17,'POW22']]);
+multi.deck.filter(x=>x.id==='GUT02').forEach(x=>x.stress=3);
+let mt=fire(multi);assert.equal(recoveries(mt).length,2);assert.equal(multi.momentum,8);assert.equal(uid(multi,'GUT08').bonus,2);assert.equal(uid(multi,'POW22').bonus,2);assert.equal(mt.filter(e=>e.type==='allGain'&&e.value===12).length,2);
+let taishin=fixture([[18,'GUT23'],[0,'GUT02'],[4,'GUT02'],[1,'SPD01'],[3,'SPD01']]);fire(taishin);assert.equal(uid(taishin,'GUT23').bonus,2);assert.equal(production(taishin,'GUT23'),15);
+console.log('v0.18 source scaling, recovery reward retention, and momentum passed');
