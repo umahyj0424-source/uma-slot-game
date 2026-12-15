@@ -1,3 +1,7 @@
+# v0.18.1 — Animation playback hotfix
+
+Presentation only. Explicit normal/fast modes override automatic OS reduced-motion skipping; optional device-follow mode preserves accessibility. CSS uses the same decision as JS. Web Animations API failures fall back to CSS transitions. Playback error remains visible instead of being overwritten by final status. Versioned script URLs prevent stale UI assets. Engine, saves, and balance unchanged. JS syntax, eight motion preference combinations, and engine regression tested.
+
 # Luck be a Trainer v0.18 — Adversity Balance
 
 - Overtraining and high-intensity weights ×4 → ×3, risky sprint ×3 → ×2.5, Taishin own growth +3 → +2 and multiplier ×3 → ×2.5.
