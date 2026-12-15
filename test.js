@@ -30,7 +30,7 @@ let steady=fixture([[1,'SPD01']],['steady','balance','starter']);fire(steady);as
 let study=fixture([[1,'STA13']],['study']);fire(study);assert.equal(uid(study,'STA13').bonus,2);
 let bingo=fixture([0,5,10,15].map(i=>[i,'SPD01']),['bingostar']);fire(bingo);assert.equal(bingo.gain[1],2); // spd and basic
 let rewards=fixture([[0,'POW15']]);rewards.phase='race';rewards.turn=6;rewards.stats=Array(5).fill(1000);g.runRace(rewards);assert(rewards.relChoices.some(id=>['hammer','magnet','supply','gloves','scrapbook','crusher','recycle','reinforce','repair','craft'].includes(id)));
-assert.equal(g.DB.length,112);assert.equal(g.REL.length,44);console.log('destruction targeting, caps, recycling, new symbols, new relics and trace totals passed');
+assert.equal(g.DB.length,119);assert.equal(g.REL.length,54);console.log('destruction targeting, caps, recycling, new symbols, new relics and trace totals passed');
 
  // v0.15 locked-board adversity tests.
 function exposure(s,id,age){uid(s,id).stress=age;return s;}
@@ -97,3 +97,27 @@ let tune=fixture([[0,'SPD22',9,1],[3,'GUT08',9,1],[2,'POW22',9,1]]);
 fire(tune);assert.equal(production(tune,'SPD22'),40);assert.equal(production(tune,'GUT08'),50);assert.equal(production(tune,'POW22'),60);
 assert.equal(count(tune,'GUT03'),1);assert.equal(count(tune,'GUT02'),1);assert.equal(count(tune,'GUT04'),1);
 console.log('v0.19.1 two multipliers and unchanged status generation passed');
+
+ // Gourmet fixed-board tests: no accidental consumption rewards or duplicated claims.
+let cookOnly=fixture([[6,'POW09'],[5,'SPD02'],[7,'SPD02']],['canteen','lunch']);
+let ct=fire(cookOnly);assert.equal(ct.filter(e=>e.type==='remove'&&e.why==='cook').length,2);assert.equal(count(cookOnly,'SPD09'),1);assert.equal(cookOnly.gain[0],3);assert.equal(cookOnly.gain[1],3);
+let premium=fixture([[6,'POW13'],[5,'SPD09'],[7,'STA23'],[11,'SPD15']]);let pt=fire(premium);assert.equal(count(premium,'WIS24'),1);assert.equal(pt.filter(e=>e.type==='remove'&&e.why==='consume').length,0);assert.equal(uid(premium,'SPD15').bonus,0);
+let rawOguri=fixture([[6,'SPD15'],[5,'SPD02'],[7,'STA02'],[11,'POW23']]);fire(rawOguri);assert.equal(uid(rawOguri,'SPD15').bonus,1);
+let highOguri=fixture([[6,'SPD15'],[7,'POW18']]);fire(highOguri);assert.equal(uid(highOguri,'SPD15').bonus,3);assert.equal(uid(highOguri,'SPD15').nutritionCredit,1);
+let copying=fixture([[6,'STA19'],[7,'POW18'],[5,'SPD02']]);fire(copying);assert.equal(count(copying,'POW18'),1);assert.equal(count(copying,'SPD02'),2);
+let storing=fixture([[6,'POW09'],[7,'SPD02']],['cook']);fire(storing);assert.equal(uid(storing,'POW09').storedFood,'SPD02');assert.equal(count(storing,'SPD09'),0);
+let stored2=fixture([[6,'POW09'],[7,'SPD02']],['cook']);uid(stored2,'POW09').storedFood='SPD02';fire(stored2);assert.equal(count(stored2,'SPD09'),1);assert.equal(uid(stored2,'POW09').storedFood,undefined);
+let amazon=fixture([[2,'POW17'],[1,'SPD02'],[3,'POW18']]);fire(amazon);assert.equal(production(amazon,'POW17'),12);assert.equal(count(amazon,'SPD02'),1);
+let special=fixture([[6,'GUT18'],[7,'SPD02']]);fire(special);assert.equal(uid(special,'GUT18').bonus,2);
+let repeatMeal=fixture([[6,'GUT18'],[7,'SPD02']]);uid(repeatMeal,'GUT18').mealHistory=['SPD02'];fire(repeatMeal);assert.equal(uid(repeatMeal,'GUT18').bonus,0);
+let dessert=fixture([[6,'STA26'],[7,'POW18']]);uid(dessert,'STA26').nutritionCredit=3;fire(dessert);assert.equal(uid(dessert,'STA26').bonus,1);assert.equal(uid(dessert,'STA26').nutritionCredit,2);
+let buffet=fixture([[6,'SPD15'],[7,'SPD09'],[8,'POW24'],[12,'WIS25']],['lunch','unlimitedmeal','recipebook']);fire(buffet);assert.equal(uid(buffet,'SPD15').bonus,2);assert.equal(buffet.gain[0],63);assert.equal(buffet.gain[4],5);
+let juice=fixture([[6,'SPD24'],[7,'SPD02']]);uid(juice,'SPD24').cookCharge=1;fire(juice);assert.equal(count(juice,'SPD09'),1);
+let legacy=fixture([[0,'SPD05']]);fire(legacy);assert.equal(production(legacy,'SPD05'),6);assert(!g.DB.some(d=>d.id==='SPD05'));
+console.log('food recipes, priority, nutrition, storage, legacy and trace tests passed');
+
+let stock=fixture([[6,'STA11',0,2],...[0,1,2,3,4,5,7,8].map(i=>[i,'SPD02'])]);fire(stock);assert.equal(count(stock,'SPD02'),8);assert.equal(stock.deck.length,9);
+let chefReward=fixture([[6,'POW13'],[5,'POW06'],[7,'POW10']],['canteen']);let cr=fire(chefReward);assert.equal(count(chefReward,'POW18'),1);assert.equal(chefReward.gain[0],6);assert.equal(chefReward.gain[1],6);assert.equal(cr.filter(e=>e.type==='allGain'&&e.value===2).length,0);
+let foodDraft=fixture([[6,'STA08']]);foodDraft.turn=4;let got=0;for(let i=0;i<30;i++)got+=Number(g.offer(foodDraft).some(id=>g.D[id].tags.includes('CONSUMER')));assert(got>=25);
+let foodReward=fixture([[6,'STA08']]);foodReward.phase='race';foodReward.turn=6;foodReward.stats=Array(5).fill(1000);g.runRace(foodReward);assert(foodReward.relChoices.some(id=>['recipebook','bigplate','fridge','fooddelivery','masterchef','basket','dietplan','goldspoon','unlimitedmeal','dininghall'].includes(id)));
+console.log('food stock, chef reward and targeted offers passed');

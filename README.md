@@ -1,3 +1,11 @@
+# v0.20 initial balance notes
+
+Automatic ingredient generation stops when existing + pending food reaches 8 (manual draft and plant transformations may exceed it). Missing consumer offers are supported from turn 4. Compared with the design proposal, Oguri needs nutrition 2 per +1, dessert McQueen 8 per charge, Special Week adds 2×nutrition to all stats, and completed cooking grants all stats +3 (ordinary) or +6 and power +8 (premium). Cooking never triggers eating bonuses. Recipe fallback remains deterministic. Removed from new drafts: SPD04, SPD05, STA06, WIS06, WIS11; legacy instances remain functional. 150-seed food heuristic with basic-removal policy: initial direct/cooking 0/150 clears each; adjusted direct/cooking 0/150 clears each, but 2/150 each reach URA vs zero initially; median turn 48 scores 786/857 → 877/909. This is not a balanced release; further player feedback is needed. Generic 300-run regression cumulative pass: [279,223,210,189,172,151,106,43,9,7,7,5]. Regression assertions passed: 12791. No physical browser or Pages deployment verification.
+
+# v0.20 — Gourmet & Cooking
+
+119 active symbols (112 + 12 new - 5 retired), 54 relics. Food has ingredient/meal/premium tiers and nutrition 1/3/7. Copy ingredients, cook, eat, then generate next-turn food. Cooking never triggers food rewards. Four eater archetypes; ten food relics; legacy retired IDs remain valid but are absent from draft and transformations. Existing saves retain stats and deck; no retroactive nutrition credit. Other archetype numerical rules and race cutoffs unchanged. UI retains animation playback and adds cooking removal labels. No browser playtest yet.
+
 # v0.19.1 — Minor multiplier adjustment
 
 Overtraining (GUT08) ×3 → ×2.5; risky sprint (SPD22) ×2.5 → ×2. All other engine behavior, growth, recovery, generation and penalties unchanged. High-intensity weights (POW22) remains ×3. UI JS unchanged; cache-busting script URLs updated. Save key unchanged. Regression assertions: 13607. Browser deployment not tested.
