@@ -1,3 +1,7 @@
+# v0.20.1 — startup recovery hotfix
+
+Adds save validation, recoverable race-index repair, original-save backup before fallback, visible initialization error handling and cache-busted scripts. No game engine or balance change. Root cause of reported user's blank screen not confirmed: malformed save fields reproduced identical startup failure; valid saves passed mock-DOM startup. No live browser/network access in this test. Run `node ui.test.js` and `node test.js`.
+
 # v0.20 initial balance notes
 
 Automatic ingredient generation stops when existing + pending food reaches 8 (manual draft and plant transformations may exceed it). Missing consumer offers are supported from turn 4. Compared with the design proposal, Oguri needs nutrition 2 per +1, dessert McQueen 8 per charge, Special Week adds 2×nutrition to all stats, and completed cooking grants all stats +3 (ordinary) or +6 and power +8 (premium). Cooking never triggers eating bonuses. Recipe fallback remains deterministic. Removed from new drafts: SPD04, SPD05, STA06, WIS06, WIS11; legacy instances remain functional. 150-seed food heuristic with basic-removal policy: initial direct/cooking 0/150 clears each; adjusted direct/cooking 0/150 clears each, but 2/150 each reach URA vs zero initially; median turn 48 scores 786/857 → 877/909. This is not a balanced release; further player feedback is needed. Generic 300-run regression cumulative pass: [279,223,210,189,172,151,106,43,9,7,7,5]. Regression assertions passed: 12791. No physical browser or Pages deployment verification.
