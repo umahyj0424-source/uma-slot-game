@@ -1,3 +1,10 @@
+# Luck be a Trainer v0.16 — Adversity Momentum
+
+- Recovery now grants every stat +3 per exposure; recovery manual doubles it. Shared momentum (0–8) is earned per exposure and spent at most 4 on the next turn with a stress source: source production multiplier 1+0.5×spent. No source means momentum is retained. Each recovery also permanently grows displayed stress sources by 2×total recovered exposure (max +8 per turn per source). Migraine still blocks UMA growth while active; treatment can release that block.
+- Rest and clinic recover the oldest mature status anywhere on the board. Super Creek treats one anywhere and one adjacent. Recovery log, resilience, and Taishin use board-wide synergies. Recovery token doubles all sources once, regardless of adjacency or number of tokens. Maximum 6 generated negative statuses in the deck. High-intensity weight training and overtraining generate every 2 appearances. Destruction mechanics unchanged.
+- New save key lbt_v016_momentum. No migration; v0.15 saves remain separate.
+- Regression tests in test.js; no browser run in this update.
+
 # Luck be a Trainer v0.15 — Adversity & Recovery
 Open index.html together with game.js and ui.js. No build or dependencies.
 - 112 symbols / 44 relics. Campaign and endless cutoffs unchanged.
@@ -28,3 +35,6 @@ Open `index.html` with the two JS files in a modern browser, or upload the folde
 
 ## v0.15 validation
 All v0.14 regression tests and new adversity fixtures passed in the JS execution environment. Simple rarity-policy baseline: 24/300 campaign clears (8.0%), lower than v0.14 63/300 (21%). Cutoffs unchanged. No real browser execution this revision.
+
+## v0.16 validation
+Same 300-seed high-rarity baseline: 117/300 campaign clears (39.0%), v0.15 24/300 (8.0%). Existing destruction regression assertions and new global recovery/momentum tests passed. Targeted adversity policy on 200 identical seeds: [{"version":"v0.15","pass":2,"maxStage":17,"heals":914,"withRecovery":150,"meanTurns":38.19,"medianURA":2585,"reachedURA":5,"meanMaxSourceBonus":0.68,"maxMomentum":0},{"version":"v0.16","pass":138,"maxStage":24,"heals":4218,"withRecovery":167,"meanTurns":88.77,"medianURA":6777,"reachedURA":141,"meanMaxSourceBonus":63.89,"maxMomentum":8}]. This is a heuristic policy test, not player win rate. Browser UI syntax checked; no real browser playtest. Campaign and endless cutoffs unchanged.

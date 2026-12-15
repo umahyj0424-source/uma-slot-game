@@ -53,3 +53,10 @@ let normalRewards=fixture([[6,'SPD01']]);normalRewards.phase='race';normalReward
 console.log('adversity draft support passed');
 
 let feedback=fixture([[6,'GUT22'],[7,'POW22']]);fire(feedback);assert.equal(production(feedback,'POW22'),16);console.log('recovery feedback passed');
+
+let distant=exposure(fixture([[0,'STA22'],[19,'GUT02'],[18,'GUT01'],[2,'POW22'],[4,'WIS23']]),'GUT02',1);
+let dt=fire(distant);assert.equal(recoveries(dt).length,1);assert.equal(distant.momentum,2);assert.equal(uid(distant,'POW22').bonus,4);assert.equal(uid(distant,'WIS23').bonus,4);assert(dt.some(e=>e.type==='allGain'&&e.value===6));
+let momentum=fixture([[2,'POW22'],[19,'SPD22']]);momentum.momentum=4;fire(momentum);assert.equal(momentum.momentum,0);assert.equal(production(momentum,'POW22'),24);assert.equal(production(momentum,'SPD22'),9);
+let hold=fixture([[0,'SPD01']]);hold.momentum=4;fire(hold);assert.equal(hold.momentum,4);
+let capped=fixture([[0,'GUT08',0,1],...[1,2,3,4,5,6].map(i=>[i,'GUT02'])]);fire(capped);assert.equal(count(capped,'GUT02'),6);
+console.log('v0.16 global recovery, momentum, feedback and cap passed');
