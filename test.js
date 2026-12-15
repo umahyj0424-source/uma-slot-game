@@ -18,7 +18,7 @@ const production=(s,id)=>s.board.find(x=>x?.id===id).value;
 for(const id of ['POW15','POW16','POW19']){let s=fixture([[6,id],[0,'SPD01'],[1,'SPD15'],[2,'STA11'],[5,'POW02'],[7,'POW04'],[10,'POW19'],[11,'SPD21'],[12,'POW21'],[19,'POW11']]);let trace=fire(s);for(let e of breaks(trace)){let src=s.board[e.source],target=s.board[e.cell];assert(g.D[target.id].tags.includes('BREAKABLE'));assert(Math.abs(e.source%5-e.cell%5)<=1&&Math.abs(Math.floor(e.source/5)-Math.floor(e.cell/5))<=1);assert(g.D[src.id].tags.includes('DESTROYER'));}for(let keep of ['SPD01','SPD15','STA11','POW19','POW11'])assert(count(s,keep)>0);assert.equal(new Set(breaks(trace).map(e=>e.cell)).size,breaks(trace).length);}
 for(const [id,cap] of [['POW15',2],['POW16',1],['POW19',3]])for(const hammer of [false,true]){let s=fixture([[6,id],...[0,1,2,5,7,10,11,12].map(p=>[p,'POW02'])],hammer?['hammer']:[]);assert.equal(breaks(fire(s)).length,cap+Number(hammer));}
 let r=fixture([[6,'POW15'],[7,'POW04'],[12,'POW08'],[11,'POW05']],['recycle','gloves','magnet','scrapbook']);let tr=fire(r);assert.equal(breaks(tr).length,1);assert.equal(count(r,'POW04'),2);assert.equal(count(r,'POW05'),2);assert.equal(uid(r,'POW15').bonus,2);assert.equal(r.gain[2],6+5+production(r,'POW15')+production(r,'POW08'));
-let a=fixture([[6,'POW15'],[5,'POW02'],[7,'POW02'],[11,'POW12'],[12,'GUT21'],[10,'WIS21'],[2,'GUT20']],['crusher']);fire(a);assert.equal(production(a,'POW15'),108);assert.equal(uid(a,'GUT21').bonus,1);assert.equal(uid(a,'WIS21').breakCharge,1); // research sees only one of the two targets
+let a=fixture([[6,'POW15'],[5,'POW02'],[7,'POW02'],[11,'POW12'],[12,'GUT21'],[10,'WIS21'],[2,'GUT20']],['crusher']);fire(a);assert.equal(production(a,'POW15'),216);assert.equal(uid(a,'GUT21').bonus,1);assert.equal(uid(a,'WIS21').breakCharge,1); // research sees only one of the two targets
 let research=fixture([[6,'POW15'],[5,'POW02'],[7,'POW02'],[11,'WIS21']]);fire(research);assert.equal(count(research,'POW21'),1);assert.equal(uid(research,'WIS21').breakCharge,0);
 let supply=fixture([[6,'STA21',0,1]],['supply'],2);fire(supply);assert.equal(supply.deck.length,3);
 let reinforced=fixture([[2,'POW02']],['reinforce','permit']);fire(reinforced);assert.equal(production(reinforced,'POW02'),12);
@@ -111,7 +111,7 @@ let amazon=fixture([[2,'POW17'],[1,'SPD02'],[3,'POW18']]);fire(amazon);assert.eq
 let special=fixture([[6,'GUT18'],[7,'SPD02']]);fire(special);assert.equal(uid(special,'GUT18').bonus,4);
 let repeatMeal=fixture([[6,'GUT18'],[7,'SPD02']]);uid(repeatMeal,'GUT18').mealHistory=['SPD02'];fire(repeatMeal);assert.equal(uid(repeatMeal,'GUT18').bonus,0);
 let dessert=fixture([[6,'STA26'],[7,'POW18']]);uid(dessert,'STA26').nutritionCredit=3;fire(dessert);assert.equal(uid(dessert,'STA26').bonus,1);assert.equal(uid(dessert,'STA26').nutritionCredit,2);
-let buffet=fixture([[6,'SPD15'],[7,'SPD09'],[8,'POW24'],[12,'WIS25']],['lunch','unlimitedmeal','recipebook']);fire(buffet);assert.equal(uid(buffet,'SPD15').bonus,4);assert.equal(buffet.gain[0],75);assert.equal(buffet.gain[4],5);
+let buffet=fixture([[6,'SPD15'],[7,'SPD09'],[8,'POW24'],[12,'WIS25']],['lunch','unlimitedmeal','recipebook']);fire(buffet);assert.equal(uid(buffet,'SPD15').bonus,4);assert.equal(buffet.gain[0],85);assert.equal(buffet.gain[4],5);
 let juice=fixture([[6,'SPD24'],[7,'SPD02']]);uid(juice,'SPD24').cookCharge=1;fire(juice);assert.equal(count(juice,'SPD09'),1);
 let legacy=fixture([[0,'SPD05']]);fire(legacy);assert.equal(production(legacy,'SPD05'),6);assert(!g.DB.some(d=>d.id==='SPD05'));
 console.log('food recipes, priority, nutrition, storage, legacy and trace tests passed');
@@ -127,7 +127,7 @@ let dessertBuff=fixture([[6,'STA26'],[7,'POW18']]);uid(dessertBuff,'STA26').nutr
 console.log('v0.20.2 food flat rewards passed');
 
 let farm=fixture([[6,'POW13'],[5,'SPD02'],[7,'STA02'],[16,'STA24'],[1,'STA08'],[19,'SPD01']]);farm.farmCredit=1;let ft2=fire(farm);
-assert.equal(farm.farmBonus,3);assert.equal(farm.farmCredit,0);assert.equal(ft2.filter(e=>e.type==='remove'&&e.why==='consume').length,2);assert.equal(production(farm,'STA24'),8);assert.equal(production(farm,'STA08'),8);assert.equal(production(farm,'SPD01'),1);
+assert.equal(farm.farmBonus,3);assert.equal(farm.farmCredit,0);assert.equal(ft2.filter(e=>e.type==='remove'&&e.why==='consume').length,2);assert.equal(production(farm,'STA24'),16);assert.equal(production(farm,'STA08'),16);assert.equal(production(farm,'SPD01'),1);
 let future=fixture([[1,'STA25'],[0,'SPD23'],[16,'STA03'],[19,'STA19']]);future.farmBonus=farm.farmBonus;uid(future,'STA03').charge=2;fire(future);assert.equal(production(future,'STA25'),8);assert.equal(production(future,'SPD23'),8);assert.equal(production(future,'STA03'),8);assert.equal(production(future,'STA19'),1);assert.equal(uid(future,'SPD02').bonus,0);
 assert.equal(premium.farmBonus,0);assert.equal(chefReward.farmBonus,0);
 let mealRepeat=fixture([[6,'GUT18'],[7,'POW18']]);uid(mealRepeat,'GUT18').mealHistory=['POW18'];let mrt=fire(mealRepeat);assert.equal(uid(mealRepeat,'GUT18').bonus,1);assert.equal(uid(mealRepeat,'GUT18').nutritionCredit,2);assert(mrt.some(e=>e.type==='allGain'&&e.value===21));
@@ -152,9 +152,15 @@ let oldSkill=fixture([[0,'SPD01']]);oldSkill.skills=['spd'];delete oldSkill.skil
 console.log('speed cluster, skill unlock, next-turn upgrades, XP caps, non-speed isolation and legacy passed');
 
 let odBreak=fixture([[6,'POW15',9],[5,'POW02'],[7,'POW02'],[11,'GUT21']]);let odTrace=fire(odBreak);assert.equal(breaks(odTrace).length,2);assert.equal(uid(odBreak,'POW15').bonus,11);assert.equal(production(odBreak,'POW15'),96);
-let odFood=fixture([[6,'SPD15',9],[5,'SPD02'],[7,'STA02'],[11,'POW23'],[1,'GUT25'],[12,'POW24']]);fire(odFood);assert.equal(uid(odFood,'SPD15').bonus,13);assert.equal(production(odFood,'SPD15'),336);
+let odFood=fixture([[6,'SPD15',9],[5,'SPD02'],[7,'STA02'],[11,'POW23'],[1,'GUT25'],[12,'POW24']]);fire(odFood);assert.equal(uid(odFood,'SPD15').bonus,13);assert.equal(production(odFood,'SPD15'),1312);
 let odToken=fixture([[2,'POW22',9],[6,'GUT22'],[8,'GUT22']]);fire(odToken);assert.equal(production(odToken,'POW22'),240);
 let pureSpeed=fixture(Array.from({length:20},(_,i)=>[i,'SPD01']));fire(pureSpeed);assert(!pureSpeed.skills.includes('all'));
 let ultimate=fixture(Array.from({length:20},(_,i)=>[i,['SPD01','STA01','POW01','GUT01','WIS01'][i%5]]));fire(ultimate);assert(ultimate.skills.includes('all'));
 let nextUltimate=fixture([[2,'POW01',9]]);nextUltimate.skills=['all'];fire(nextUltimate);assert.equal(production(nextUltimate,'POW01'),25);
 console.log('overdrive combo stacking and Ultimate Training passed');
+
+let farmCluster=fixture([[0,'POW13'],[5,'SPD02'],[12,'STA24'],[13,'STA08'],[17,'STA25']]);farmCluster.farmBonus=9;fire(farmCluster);
+assert.equal(production(farmCluster,'STA24'),45);assert.equal(production(farmCluster,'STA08'),45);assert.equal(production(farmCluster,'STA25'),45);
+let noMealFarm=fixture([[12,'STA24'],[13,'STA08'],[17,'STA25']]);noMealFarm.farmBonus=9;fire(noMealFarm);assert.equal(production(noMealFarm,'STA24'),10);
+let brianOD=fixture([[2,'POW19'],[1,'POW02'],[3,'POW02']]);fire(brianOD);assert.equal(production(brianOD,'POW19'),67);
+console.log('overdrive expansion: farm mutual multipliers, no-meal guard, Brian stacking passed');

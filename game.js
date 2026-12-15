@@ -206,35 +206,36 @@ const hasSpeed=s=>s.deck.filter(x=>has(x,'SPEED_TEAM')).length>=5;
 for(const [id,desc] of [
  ['POW15','인접 파괴 대상 최대 2개 파괴, 각각 기본 생산량 영구 흡수 및 이번 생산 ×2'],
  ['POW16','인접 파괴 대상 하나 파괴. 성공 시 자신과 인접 파괴자 생산 ×2'],
- ['POW19','인접 파괴 대상 최대 3개 파괴, 각각 영구 +2 및 추가 생산 1회'],
+ ['POW19','인접 파괴 대상 최대 3개 파괴, 각각 영구 +2, 생산 ×1.5 및 추가 생산 1회'],
  ['POW12','인접 파괴 대상 파괴마다 파워 +5 및 인접 파괴자 생산 ×1.5'],
- ['GUT20','인접 파괴마다 근성 +5. 보드 전체 파괴 하나당 자신 생산 ×1.5'],
+ ['GUT20','인접 파괴마다 근성 +5. 보드 전체 파괴 하나당 자신 생산 ×1.75'],
  ['GUT21','인접 파괴마다 영구 +1 (턴 최대 +2). 인접 파괴자 생산 ×2'],
- ['WIS21','인접 파괴 2회 누적마다 훈련 더미 생성. 인접 파괴 대상 생산 ×2'],
+ ['WIS21','인접 파괴 2회 누적마다 훈련 더미 생성. 인접 파괴 대상 ×2, 인접 파괴 발생 시 인접 파괴자 ×2'],
  ['STA21','2회 등장마다 재료 하나 및 인접 파괴자당 재료 하나 추가 생성'],
- ['POW08','인접 고철 하나 소비 후 철구 생성. 성공 시 인접 파괴자 생산 ×2'],
+ ['POW08','인접 고철 하나 소비 후 철구 생성. 성공 시 인접 파괴자 생산 ×3'],
  ['GUT08','자신 생산 ×2.5, 인접 회복 심볼당 ×1.5. 2회마다 피로 생성'],
  ['SPD22','자신 생산 ×2. 편두통 회복 하나당 추가 생산 1회. 2회마다 편두통 생성'],
  ['POW22','자신 생산 ×3. 훈련 실패 회복 하나당 추가 ×2. 2회마다 훈련 실패 생성'],
- ['GUT06','활성 노출당 생산 +3 (최대 +24), 회복 노출 3 누적마다 영구 +1 (턴 최대 +2). 회복 하나당 생산 ×1.5'],
- ['GUT11','회복 노출당 근성 +5. 회복 성공 턴 모든 역경 공급 생산 ×1.5'],
+ ['GUT06','활성 노출당 생산 +3 (최대 +24), 회복 노출 3 누적마다 영구 +1 (턴 최대 +2). 회복 하나당 생산 ×2'],
+ ['GUT11','회복 노출당 근성 +5. 회복 성공 턴 모든 역경 공급 생산 ×2'],
  ['STA15','보드 전체 성숙 상태 하나 및 인접 상태 하나 회복, 각각 영구 +1. 회복 성공 시 인접 우마무스메 ×2'],
- ['GUT17','부정 상태 2개 이상이면 노출 3 이상 상태 하나 회복, 영구 +3. 성공 시 자신 ×3, 인접 역경 계열 ×2'],
+ ['GUT17','부정 상태 2개 이상이면 노출 3 이상 상태 하나 회복, 영구 +3. 성공 시 자신 ×4, 인접 역경 계열 ×2'],
  ['GUT23','활성 부정 상태 2개 이상이면 영구 +1 및 ×2.5, 4개 이상이면 대신 ×4. 3회마다 밤샘 습관 생성'],
- ['WIS23','회복 노출 2 누적마다 영구 +1 (턴 최대 +3). 회복 성공 턴 생산 ×2'],
+ ['WIS23','회복 노출 2 누적마다 영구 +1 (턴 최대 +3). 회복 성공 턴 생산 ×2. 2개 이상 회복 시 인접 역경 계열 ×2'],
  ['GUT22','자신 생산 +5. 증표 하나당 모든 역경 공급 생산 ×2 (곱연산 중첩). 2회 등장 후 소멸'],
- ['SPD15','인접 음식 최대 3개 섭취. 영양 1당 영구 +1, 3개 이상 섭취 추가 영구 +1. 음식 하나당 이번 생산 ×2'],
- ['GUT18','음식 하나 섭취. 새로운 종류 영구 +4, 재섭취 영양 5당 영구 +1, 모든 스탯 +영양×3. 식사 성공 시 이번 턴 전체 섭취 음식 종류당 인접 소비자 ×1.5'],
- ['POW13','인접 일반 요리 2개로 고급 요리 제작 (모든 스탯 +8, 파워 +8), 성공 시 모든 1차 생산 ×2. 실패 시 인접 음식 최대 2개 섭취, 누적 3개마다 농장 영구 +3'],
+ ['SPD15','인접 음식 최대 3개 섭취. 영양 1당 영구 +1, 3개 이상 섭취 추가 영구 +1. 음식 하나당 이번 생산 ×2.5'],
+ ['GUT18','음식 하나 섭취. 새로운 종류 영구 +4, 재섭취 영양 5당 영구 +1, 모든 스탯 +영양×3. 식사 성공 시 이번 턴 전체 섭취 음식 종류당 자신과 인접 소비자 ×1.75'],
+ ['POW13','인접 일반 요리 2개로 고급 요리 제작 (모든 스탯 +8, 파워 +8), 성공 시 모든 1차 생산 ×3. 실패 시 인접 음식 최대 2개 섭취, 섭취 성공 시 모든 1차 생산 ×2, 누적 3개마다 농장 영구 +3'],
  ['POW17','인접 최고 영양 음식 하나 섭취. 식재료 ×2, 일반 요리 ×4, 고급 요리 ×8'],
- ['STA26','인접 요리 섭취. 영양 8마다 스태미나 +35 및 영구 +1. 충전 성공 시 자신과 인접 1차 생산 ×3'],
- ['WIS25','인접 음식 섭취 영양가만큼 지능 획득. 인접 소비자 ×1.5, 고급 요리 섭취자는 대신 ×2'],
- ['GUT25','인접 음식 하나당 자신의 생산 +2, 인접 소비자 ×1.5'],
- ['POW24','인접 음식 자체 스탯 섭취 보상 ×2 (보상 중첩 없음). 인접 소비자 생산 ×2 (생산 배율 중첩)'],
- ['POW09','인접 식재료 2개로 일반 요리 제작, 모든 스탯 +4 및 인접 1차 생산·소비자 ×2. 지정 레시피 우선'],
- ['STA19','인접 식재료 하나 복제 (완성 요리 제외). 복제 성공 시 인접 1차 생산 ×2'],
+ ['STA26','인접 요리 섭취. 영양 8마다 스태미나 +35 및 영구 +1. 충전 성공 시 자신과 인접 1차 생산·소비자 ×4'],
+ ['WIS25','인접 음식 섭취 영양가만큼 지능 획득. 인접 소비자 ×2, 고급 요리 섭취자는 대신 ×3'],
+ ['GUT25','인접 음식 하나당 자신의 생산 +2, 인접 소비자 ×2'],
+ ['POW24','인접 음식 자체 스탯 섭취 보상 ×2 (보상 중첩 없음). 인접 소비자 생산 ×3 (생산 배율 중첩)'],
+ ['POW09','인접 식재료 2개로 일반 요리 제작, 모든 스탯 +4 및 인접 1차 생산·소비자 ×3. 지정 레시피 우선'],
+ ['STA19','인접 식재료 하나 복제 (완성 요리 제외). 복제 성공 시 인접 1차 생산 ×3'],
  ['SPD14','인접 식물 성장 카운트 +1 및 생산 ×2']
 ])D[id].desc=desc;
+for(const id of PRIMARY_FOOD)D[id].desc+=' · 이번 턴 음식 섭취 발생 시 인접 1차 생산 ×1.5 (곱연산 중첩)';
 const BASIC=PRE.map(p=>p+'01');
 const SK=[['spd','스피드 스타','스피드 특기 빙고','스피드 특기 배율 +0.5'],['sta','원호의 마에스트로','스태미나 특기 빙고','성장 카운트형 첫 등장 +1'],['pow','강인한 다리','파워 특기 빙고','파괴 보상 파워 +2'],['gut','불굴의 마음','근성 특기 빙고','부정 심볼마다 근성 +1'],['wis','냉정','지능 특기 빙고','특기 가중치 +20%'],['row','한 줄기 질풍','가로 스피드 5개','재완성 시 스피드 +10'],['basic','기초 훈련의 달인','한 줄 동일 기본 심볼','기본 심볼 생산 +1'],['food','먹보','가로 음식 5개','소비 시 음식 속성 +2'],['uma','우정의 힘','가로 우마무스메 5개','우마무스메 인접 동료당 생산 +1'],['rain','호선의 프로페서','가로 5속성','특기 일치 생산 +1'],['square','터다지기','동일 속성 2×2','해당 칸 생산 +1'],['cross','전신전령','동일 속성 십자가','중심 추가 생산'],['corner','코너 달인○','네 모서리 동일 속성','모서리 생산 ×1.5'],['two','꼬리 올리기','한 턴 빙고 2종','재완성 빙고당 보너스'],['three','꼬리 솟구치기','한 턴 빙고 3종','꼬리 올리기 보상 ×2'],['all','궁극의 훈련','20칸 모두 각자의 특기 열 일치 (스피드/스태미나/파워/근성/지능 각 4칸)','특기 배율 +0.5']];
 const REL=[['book','트레이닝 교본','기본 심볼 특기 가중치 +1'],['cook','휴대용 조리 기구','조리실·아케보노가 남는 재료 하나를 보관해 다음 턴 조리 가능'],['lunch','도시락통','음식 자체 보상 ×2'],['repair','튼튼한 훈련 기구','시설 파괴 시 25% 확률로 복구'],['craft','장인의 도구','시설 파괴 보상 ×2'],['luck','행운의 부적','희귀·초희귀 등장 확률 상승'],['press','기자의 수첩','심볼 선택지 +1'],['camera','카메라','3턴마다 무작위 심볼 고정'],['shoe','황금 편자','특기 빙고 재완성 해당 스탯 +5'],['remove','수완가의 증표','레이스 종료 시 제거권 +1'],['med','의료 키트','턴 첫 성숙 부정적 심볼 회복 시 근성 +5'],['flag','응원단의 깃발','우마무스메 인접 범위 직선 2칸 추가'],['diary','육성 일지','성장 변환 필요 횟수 -1'],['goddess','세 여신상','5속성 등장 시 전체 생산 ×1.25'],['rainbow','무지개 결정','이후 레이스 보상 심볼 선택에 초희귀 보장'],['rival','라이벌의 편지','서로 다른 우마무스메 인접 시 자신의 생산 ×1.5'],['spa','온천 이용권','레이스 종료 시 부정적 심볼 전부 제거 (회복 보상 없음)'],['perfect','완벽주의 트레이너','특기 일치 배율 +1, 불일치 생산 ×0.5'],
@@ -465,31 +466,32 @@ const totalBreaks=[...destroyedBy.values()].reduce((a,b)=>a+b,0), totalHeals=rec
 for(const q of actors.filter(alive)){
  source=q;const id=q.x.id,hits=destroyedBy.get(q.x.uid)||0,heals=healedBy.get(q.x.uid)||0,meals=mealsBy.get(q.x.uid)||[];
  const localBreaks=adj(q,v=>removed.get(v.x.uid)==='destroy').length;
+ if(primary(q)&&eatenKinds.size){mult(adj(q,primary),1.5);}
  if(id==='POW15'&&hits)mult([q],Math.pow(2,hits));
  if(id==='POW16'&&hits)mult([q,...adj(q,destroyer)],2);
- if(id==='POW19'&&hits){q.extra+=hits;emit('buff',{cell:loc(q),targets:[loc(q)],label:'재발동 +'+hits});}
+ if(id==='POW19'&&hits){mult([q],Math.pow(1.5,hits));q.extra+=hits;emit('buff',{cell:loc(q),targets:[loc(q)],label:'재발동 +'+hits});}
  if(id==='POW12'&&localBreaks)mult(adj(q,destroyer),Math.pow(1.5,localBreaks));
- if(id==='GUT20'&&totalBreaks)mult([q],Math.pow(1.5,totalBreaks));
+ if(id==='GUT20'&&totalBreaks)mult([q],Math.pow(1.75,totalBreaks));
  if(id==='GUT21')mult(adj(q,destroyer),2);
- if(id==='WIS21')mult(adj(q,v=>alive(v)&&tag(v,'BREAKABLE')),2);
- if(id==='POW08'&&recycled.has(q.x.uid))mult(adj(q,destroyer),2);
+ if(id==='WIS21'){mult(adj(q,v=>alive(v)&&tag(v,'BREAKABLE')),2);if(localBreaks)mult(adj(q,destroyer),2);}
+ if(id==='POW08'&&recycled.has(q.x.uid))mult(adj(q,destroyer),3);
  if(id==='GUT08'){let n=adj(q,v=>alive(v)&&tag(v,'RECOVERY')).length;if(n)mult([q],Math.pow(1.5,n));}
  if(id==='SPD22'&&healedKinds.get('GUT03')){let n=healedKinds.get('GUT03');q.extra+=n;emit('buff',{cell:loc(q),targets:[loc(q)],label:'편두통 극복 재발동 +'+n});}
  if(id==='POW22'&&healedKinds.get('GUT04'))mult([q],Math.pow(2,healedKinds.get('GUT04')));
- if(id==='GUT06'&&totalHeals)mult([q],Math.pow(1.5,totalHeals));
- if(id==='GUT11'&&totalHeals)mult(actors.filter(stressSource),1.5);
+ if(id==='GUT06'&&totalHeals)mult([q],Math.pow(2,totalHeals));
+ if(id==='GUT11'&&totalHeals)mult(actors.filter(stressSource),2);
  if(id==='STA15'&&heals)mult(adj(q,v=>alive(v)&&tag(v,'UMA')),2);
- if(id==='GUT17'&&heals){mult([q],3);mult(adj(q,v=>alive(v)&&(tag(v,'STRESS_SOURCE')||tag(v,'ADVERSITY'))),2);}
- if(id==='WIS23'&&totalHeals)mult([q],2);
- if(id==='SPD15'&&meals.length)mult([q],Math.pow(2,meals.length));
- if(id==='GUT18'&&meals.length)mult(adj(q,eater),Math.pow(1.5,eatenKinds.size));
- if(id==='POW13'&&cookedPremium.has(q.x.uid))mult(actors.filter(primary),2);
- if(id==='STA26'&&charged.has(q.x.uid))mult([q,...adj(q,primary)],3);
- if(id==='WIS25'){let targets=adj(q,eater);mult(targets.filter(v=>!(mealsBy.get(v.x.uid)||[]).some(id=>D[id].tags.includes('PREMIUM'))),1.5);mult(targets.filter(v=>(mealsBy.get(v.x.uid)||[]).some(id=>D[id].tags.includes('PREMIUM'))),2);}
- if(id==='GUT25')mult(adj(q,eater),1.5);
- if(id==='POW24')mult(adj(q,eater),2);
- if(id==='POW09'&&cookedOrdinary.has(q.x.uid))mult(adj(q,v=>primary(v)||eater(v)),2);
- if(id==='STA19'&&copiedFood.has(q.x.uid))mult(adj(q,primary),2);
+ if(id==='GUT17'&&heals){mult([q],4);mult(adj(q,v=>alive(v)&&(tag(v,'STRESS_SOURCE')||tag(v,'ADVERSITY'))),2);}
+ if(id==='WIS23'&&totalHeals){mult([q],2);if(totalHeals>=2)mult(adj(q,v=>alive(v)&&(tag(v,'STRESS_SOURCE')||tag(v,'ADVERSITY'))),2);}
+ if(id==='SPD15'&&meals.length)mult([q],Math.pow(2.5,meals.length));
+ if(id==='GUT18'&&meals.length)mult([q,...adj(q,eater)],Math.pow(1.75,eatenKinds.size));
+ if(id==='POW13'&&(cookedPremium.has(q.x.uid)||meals.length))mult(actors.filter(primary),cookedPremium.has(q.x.uid)?3:2);
+ if(id==='STA26'&&charged.has(q.x.uid))mult([q,...adj(q,v=>primary(v)||eater(v))],4);
+ if(id==='WIS25'){let targets=adj(q,eater);mult(targets.filter(v=>!(mealsBy.get(v.x.uid)||[]).some(id=>D[id].tags.includes('PREMIUM'))),2);mult(targets.filter(v=>(mealsBy.get(v.x.uid)||[]).some(id=>D[id].tags.includes('PREMIUM'))),3);}
+ if(id==='GUT25')mult(adj(q,eater),2);
+ if(id==='POW24')mult(adj(q,eater),3);
+ if(id==='POW09'&&cookedOrdinary.has(q.x.uid))mult(adj(q,v=>primary(v)||eater(v)),3);
+ if(id==='STA19'&&copiedFood.has(q.x.uid))mult(adj(q,primary),3);
 }
 let mirrorUsed=false,focusUsed=false;for(let q of actors){source=q;if(!active(q))continue;let id=q.x.id;let localBreaks=adj(q,v=>removed.get(v.x.uid)==='destroy').length;if(id==='GUT21'&&localBreaks)grow(q,Math.min(2,localBreaks));if(id==='WIS21'&&localBreaks){q.x.breakCharge=(q.x.breakCharge||0)+localBreaks;while(q.x.breakCharge>=2){q.x.breakCharge-=2;spawn('POW21')}}if(R(s,'crusher')&&(destroyedBy.get(q.x.uid)||0)>=2)q.mul*=2;if(R(s,'reinforce')&&tag(q,'BREAKABLE'))q.plus+=2;if(R(s,'team')&&tag(q,'UMA')&&adj(q,v=>tag(v,'UMA')&&active(v)).length>=2)q.plus+=2;if(R(s,'permit')&&tag(q,'FACILITY')&&match(q))q.mul*=2;if(R(s,'steady')&&!match(q))q.plus++;if(id==='STA17'&&q.plus===0&&q.mul===1&&q.extra===0)grow(q,1);if(id==='POW12')addGain(2,5*adj(q,v=>removed.get(v.x.uid)==='destroy').length);if(id==='GUT11')addGain(3,5*[...recovered.values()].reduce((z,v)=>z+v,0));if(id==='WIS23')recoveryGrowth(q,'logRecoveryCredit',2,3);if(id==='GUT06')recoveryGrowth(q,'resolveRecoveryCredit',3,2);if(tag(q,'STRESS_SOURCE')){recoveryGrowth(q,'sourceRecoveryCredit',4,1);if(momentumSpent)mult([q],1+.25*momentumSpent);if(tokenCount)mult([q],Math.pow(2,tokenCount));}if(R(s,'resolve')&&tag(q,'ADVERSITY')&&activeStatuses.length>=2)q.mul*=1.5;if(id==='GUT20')addGain(3,5*localBreaks);if(tag(q,'PRIMARY_FOOD'))q.plus+=farmBonusOf(s);if(id==='WIS25')addGain(4,adj(q,v=>eaten.has(v.x.uid)).reduce((sum,v)=>sum+eaten.get(v.x.uid),0));if(R(s,'fridge')&&foodSnapshot.length>=5&&tag(q,'FOOD'))q.mul*=2;if(H(s,'gut')&&tag(q,'NEGATIVE'))addGain(3,1);if(H(s,'basic')&&basic(q))q.plus++;if(H(s,'uma')&&tag(q,'UMA'))q.plus+=adj(q,v=>tag(v,'UMA')).length;if(H(s,'rain')&&match(q))q.plus++;if(H(s,'square')&&(patterns.square||[]).some(p=>p.includes(ix(q))))q.plus++;if(H(s,'cross')&&(patterns.cross||[]).some(p=>p[0]===ix(q)))q.extra++;if(H(s,'corner')&&corners.includes(ix(q)))q.mul*=1.5;if(R(s,'rival')&&tag(q,'UMA')&&adj(q,v=>tag(v,'UMA')&&v.x.id!==id).length)q.mul*=1.5;
 if(realSpeed(q)){
