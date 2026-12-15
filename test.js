@@ -60,3 +60,16 @@ let momentum=fixture([[2,'POW22'],[19,'SPD22']]);momentum.momentum=4;fire(moment
 let hold=fixture([[0,'SPD01']]);hold.momentum=4;fire(hold);assert.equal(hold.momentum,4);
 let capped=fixture([[0,'GUT08',0,1],...[1,2,3,4,5,6].map(i=>[i,'GUT02'])]);fire(capped);assert.equal(count(capped,'GUT02'),6);
 console.log('v0.16 global recovery, momentum, feedback and cap passed');
+
+ // v0.17 negative penalties, all positive effects unchanged.
+let fatigue=fixture([[6,'GUT02'],[7,'POW01',99],[19,'WIS01',99]]);fire(fatigue);assert.equal(production(fatigue,'POW01'),99);assert.equal(production(fatigue,'WIS01'),200);
+let migraine=fixture([[6,'GUT03'],[7,'POW22',99],[8,'WIS23'],[19,'WIS01',99]]);fire(migraine);assert.equal(production(migraine,'POW22'),400);assert.equal(production(migraine,'WIS01'),200);
+let failed=fixture([[2,'GUT04'],[7,'POW01',99],[19,'WIS01',99]]);fire(failed);assert.equal(production(failed,'POW01'),40);assert.equal(production(failed,'WIS01'),130);
+let night=fixture([[2,'WIS22'],[7,'POW01',99],[19,'WIS01',99]]);fire(night);assert.equal(production(night,'POW01'),80);assert.equal(production(night,'WIS01'),150);
+let lit=fixture([[2,'WIS22'],[7,'POW01',99],[19,'WIS01',99]],['nightlamp']);fire(lit);assert.equal(production(lit,'POW01'),160);assert.equal(production(lit,'WIS01'),190);
+console.log('v0.17 penalties passed');
+
+let blocked=fixture([[6,'GUT03'],[1,'STA13']]);fire(blocked);assert.equal(uid(blocked,'STA13').bonus,0);
+let stacked=fixture([[1,'GUT02'],[6,'GUT02'],[7,'POW01',99]]);fire(stacked);assert.equal(production(stacked,'POW01'),49);
+let protectedStatus=fixture([[6,'WIS20'],[7,'GUT02'],[8,'GUT01',99]]);fire(protectedStatus);assert.equal(production(protectedStatus,'GUT01'),200);assert.equal(uid(protectedStatus,'GUT02').stress,0);
+console.log('growth block, stacking, and suppression passed');

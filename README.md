@@ -1,3 +1,9 @@
+# Luck be a Trainer v0.17 — Adversity Risk
+
+Only negative status penalties strengthened; recovery, momentum, growth, sources, destruction and race cutoffs unchanged. Fatigue: adjacent flat -1 and ×0.5. Migraine: adjacent ×0.5, blocks all adjacent permanent growth while active. Failure: own column ×0.2, other columns ×0.65. Night habit: own column ×0.4, other columns ×0.75; night lamp mitigates to ×0.8/×0.95. Existing suppression and expiration rules retained. Save key unchanged (v0.16 compatible). Tests run in JS execution environment; no browser playtest.
+
+200-seed adversity policy comparison: [{"label":"v0.16","pass":138,"N":200,"maxStage":24,"meanTurns":88.77,"median30":727,"reached30":179,"median72":6777,"reached72":141,"heals":4218},{"label":"moderate","pass":116,"N":200,"maxStage":23,"meanTurns":75.09,"median30":656,"reached30":159,"median72":5671,"reached72":117,"heals":3572},{"label":"strong","pass":110,"N":200,"maxStage":23,"meanTurns":72.84,"median30":597,"reached30":158,"median72":5474,"reached72":114,"heals":3476}]
+
 # Luck be a Trainer v0.16 — Adversity Momentum
 
 - Recovery now grants every stat +3 per exposure; recovery manual doubles it. Shared momentum (0–8) is earned per exposure and spent at most 4 on the next turn with a stress source: source production multiplier 1+0.5×spent. No source means momentum is retained. Each recovery also permanently grows displayed stress sources by 2×total recovered exposure (max +8 per turn per source). Migraine still blocks UMA growth while active; treatment can release that block.
@@ -38,3 +44,5 @@ All v0.14 regression tests and new adversity fixtures passed in the JS execution
 
 ## v0.16 validation
 Same 300-seed high-rarity baseline: 117/300 campaign clears (39.0%), v0.15 24/300 (8.0%). Existing destruction regression assertions and new global recovery/momentum tests passed. Targeted adversity policy on 200 identical seeds: [{"version":"v0.15","pass":2,"maxStage":17,"heals":914,"withRecovery":150,"meanTurns":38.19,"medianURA":2585,"reachedURA":5,"meanMaxSourceBonus":0.68,"maxMomentum":0},{"version":"v0.16","pass":138,"maxStage":24,"heals":4218,"withRecovery":167,"meanTurns":88.77,"medianURA":6777,"reachedURA":141,"meanMaxSourceBonus":63.89,"maxMomentum":8}]. This is a heuristic policy test, not player win rate. Browser UI syntax checked; no real browser playtest. Campaign and endless cutoffs unchanged.
+
+Final regression: 17246 assertions passed; 300-seed existing rarity policy cleared 71/300 (23.7%), versus v0.16 117/300 (39%). Growth block, stacking, suppression fixtures passed.
