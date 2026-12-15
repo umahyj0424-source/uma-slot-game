@@ -4,8 +4,8 @@ let n=300,reach=Array(12).fill(0),scores=Array.from({length:12},()=>[]);let endl
 for(let k=1;k<=n;k++){let s=g.newGame(k*2191);while(s.turn<180&&s.phase!=='lost'){if(s.phase==='won'){assert(g.continueEndless(s));endlessCount++;}if(s.phase==='relic')g.chooseRelic(s,s.relChoices[0]);assert.equal(s.phase,'ready');let trace=[];g.spin(s,trace);let ids=s.choices.slice().sort((a,b)=>g.D[b].r-g.D[a].r);let id=ids[0];g.chooseSymbol(s,s.deck.length<20||g.D[id].r>=2?id:null);if(s.phase==='race'){let j=s.race;g.runRace(s);if(j<12){scores[j].push(s.raceResult.score);if(s.raceResult.pass)reach[j]++;}assert.equal(s.raceResult.target,g.raceAt(j)[2]);if(s.endless&&s.raceResult.pass)maxEndless=Math.max(maxEndless,s.race-12);}}}
 console.log('300-run cumulative pass:',reach,'endless entered:',endlessCount,'max endless stages:',maxEndless);console.log('median reached-race scores:',scores.map(v=>v.sort((a,b)=>a-b)[Math.floor(v.length/2)]));
 // force high scores at each checkpoint to verify indefinite progression, including relic exhaustion.
-let s=g.newGame(44);let snapshots=[];for(let i=0;i<55;i++){let r=g.raceAt(i);s.turn=r[1];s.stats=Array(5).fill(r[2]*2);s.phase='race';g.runRace(s);assert(s.raceResult.pass);assert.equal(s.race,i+1);if(s.phase==='won'){let old=JSON.stringify([s.stats,s.deck,s.skills,s.relics]);assert(g.continueEndless(s));assert.equal(JSON.stringify([s.stats,s.deck,s.skills,s.relics]),old);}if(s.phase==='relic'){assert(s.relChoices.length>0);g.chooseRelic(s,s.relChoices[0]);}assert.equal(s.phase,'ready');assert.equal(new Set(s.relics).size,s.relics.length);if(i===18||i===54)snapshots.push([i+1,s.turn,s.relics.length,s.phase]);}
-assert.equal(s.relics.length,g.REL.length);assert.equal(s.raceHistory.length,55);assert.equal(s.endless,true);console.log('forced progression:',snapshots);console.log('first 5 endless targets:',Array.from({length:5},(_,i)=>g.raceAt(12+i)[2]));
+let s=g.newGame(44);let snapshots=[];for(let i=0;i<64;i++){let r=g.raceAt(i);s.turn=r[1];s.stats=Array(5).fill(r[2]*2);s.phase='race';g.runRace(s);assert(s.raceResult.pass);assert.equal(s.race,i+1);if(s.phase==='won'){let old=JSON.stringify([s.stats,s.deck,s.skills,s.relics]);assert(g.continueEndless(s));assert.equal(JSON.stringify([s.stats,s.deck,s.skills,s.relics]),old);}if(s.phase==='relic'){assert(s.relChoices.length>0);g.chooseRelic(s,s.relChoices[0]);}assert.equal(s.phase,'ready');assert.equal(new Set(s.relics).size,s.relics.length);if(i===18||i===63)snapshots.push([i+1,s.turn,s.relics.length,s.phase]);}
+assert.equal(s.relics.length,g.REL.length);assert.equal(s.raceHistory.length,64);assert.equal(s.endless,true);console.log('forced progression:',snapshots);console.log('first 5 endless targets:',Array.from({length:5},(_,i)=>g.raceAt(12+i)[2]));
 // failure at endless cutoff and strict monotonicity
 s.turn=g.raceAt(s.race)[1];s.stats=[0,0,0,0,0];s.phase='race';g.runRace(s);assert.equal(s.phase,'lost');assert.equal(g.continueEndless(s),false);for(let i=1;i<200;i++)assert(g.raceAt(i)[2]>g.raceAt(i-1)[2]);console.log('all assertions passed');
 // Deterministic fixtures: lock each supplied symbol to a board cell, check traces and exact effect results.
@@ -30,7 +30,7 @@ let steady=fixture([[1,'SPD01']],['steady','balance','starter']);fire(steady);as
 let study=fixture([[1,'STA13']],['study']);fire(study);assert.equal(uid(study,'STA13').bonus,2);
 let bingo=fixture([0,5,10,15].map(i=>[i,'SPD01']),['bingostar']);fire(bingo);assert.equal(bingo.gain[1],2); // spd and basic
 let rewards=fixture([[0,'POW15']]);rewards.phase='race';rewards.turn=6;rewards.stats=Array(5).fill(1000);g.runRace(rewards);assert(rewards.relChoices.some(id=>['hammer','magnet','supply','gloves','scrapbook','crusher','recycle','reinforce','repair','craft'].includes(id)));
-assert.equal(g.DB.length,119);assert.equal(g.REL.length,54);console.log('destruction targeting, caps, recycling, new symbols, new relics and trace totals passed');
+assert.equal(g.DB.length,124);assert.equal(g.REL.length,62);console.log('destruction targeting, caps, recycling, new symbols, new relics and trace totals passed');
 
  // v0.15 locked-board adversity tests.
 function exposure(s,id,age){uid(s,id).stress=age;return s;}
@@ -138,3 +138,15 @@ let twoMeals=fixture([[6,'SPD15'],[5,'SPD02'],[7,'STA02']]);fire(twoMeals);asser
 let oldFarm=fixture([[6,'POW13'],[5,'SPD02'],[16,'STA24']]);oldFarm.farmBonus=8;oldFarm.farmCredit=2;fire(oldFarm);assert.equal(oldFarm.farmBonus,11);assert.equal(oldFarm.farmCredit,0);
 let repeat5=fixture([[6,'GUT18'],[7,'SPD02']]);uid(repeat5,'GUT18').mealHistory=['SPD02'];uid(repeat5,'GUT18').nutritionCredit=4;fire(repeat5);assert.equal(uid(repeat5,'GUT18').bonus,1);assert.equal(uid(repeat5,'GUT18').nutritionCredit,0);
 console.log('v0.20.4 targeted growth tuning passed');
+
+let speedPack=fixture([[6,'SPD07'],[5,'SPD01'],[7,'SPD01'],[11,'SPD01']]);fire(speedPack);assert.equal(production(speedPack,'SPD07'),7);
+let sprint=fixture([0,1,2,3,4].map(i=>[i,'SPD01']));let sp1=fire(sprint);assert.equal(g.skillLevel(sprint,'row'),1);assert.equal(g.skillXP(sprint,'row'),0);assert(!sp1.some(e=>e.type==='gain'&&e.value===10));
+let rerun=fixture([0,1,2,3,4].map(i=>[i,'SPD01']));rerun.skills=['row'];rerun.skillXP={row:2};let rr=fire(rerun);assert.equal(g.skillLevel(rerun,'row'),2);assert(rr.some(e=>e.type==='gain'&&e.value===10));assert(rr.find(e=>e.type==='bingo').upgrades.some(x=>x.id==='row'&&x.level===2));
+let nextRow=fixture([0,1,2,3,4].map(i=>[i,'SPD01']));nextRow.skills=['row'];nextRow.skillXP={row:3};assert(fire(nextRow).some(e=>e.type==='gain'&&e.value===20));
+let nonSpeed=fixture([0,1,5,6].map(i=>[i,'POW01']));nonSpeed.skills=['square'];nonSpeed.skillXP={square:28};fire(nonSpeed);assert.equal(production(nonSpeed,'POW01'),2);assert.equal(g.skillXP(nonSpeed,'square'),28);
+let noXP=fixture([0,1,5,6].map(i=>[i,'POW01']));noXP.skills=['square'];fire(noXP);assert.equal(g.skillXP(noXP,'square'),0);
+let boostXP=fixture([[0,'SPD29'],[1,'SPD16'],[2,'SPD01'],[3,'SPD01'],[4,'SPD01']],['skillbook','bingomap']);boostXP.skills=['row'];fire(boostXP);assert.equal(g.skillXP(boostXP,'row'),8);
+let doubleRow=fixture(Array.from({length:10},(_,i)=>[i,'SPD01']));doubleRow.skills=['row'];fire(doubleRow);assert.equal(g.skillXP(doubleRow,'row'),1);
+let evolved=fixture([0,5,10,15].map(i=>[i,'SPD01']));evolved.skills=['spd'];evolved.skillXP={spd:28};fire(evolved);assert.equal(production(evolved,'SPD01'),14);assert.equal(g.skillName(evolved,'spd'),'질풍의 지배자');
+let oldSkill=fixture([[0,'SPD01']]);oldSkill.skills=['spd'];delete oldSkill.skillXP;fire(oldSkill);assert.equal(g.skillLevel(oldSkill,'spd'),1);assert.equal(production(oldSkill,'SPD01'),2);
+console.log('speed cluster, skill unlock, next-turn upgrades, XP caps, non-speed isolation and legacy passed');
