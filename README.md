@@ -1,3 +1,7 @@
+# v0.19 — Adversity growth tuning
+
+Recovery-linked permanent growth only: source exposure credits 4→+1, max +1 per turn; resilience 3→+1 max +2; recovery log 2→+1 max +3. Remaining fractional credit persists, excess complete credits above cap discarded. Migraine blocks growth and credit accumulation. Super Creek +1 per recovery; Doto +3 per recovery; Taishin conditional +1. Relic growth, production multipliers, recovery rewards, status penalties, other archetypes and race thresholds unchanged. v0.18.1 animation implementation retained. Save key unchanged, previous stats and bonuses preserved. Engine regression assertions: 13634. UI syntax verified, browser playtest not performed.
+
 # v0.18.1 — Animation playback hotfix
 
 Presentation only. Explicit normal/fast modes override automatic OS reduced-motion skipping; optional device-follow mode preserves accessibility. CSS uses the same decision as JS. Web Animations API failures fall back to CSS transitions. Playback error remains visible instead of being overwritten by final status. Versioned script URLs prevent stale UI assets. Engine, saves, and balance unchanged. JS syntax, eight motion preference combinations, and engine regression tested.
@@ -59,3 +63,6 @@ All v0.14 regression tests and new adversity fixtures passed in the JS execution
 Same 300-seed high-rarity baseline: 117/300 campaign clears (39.0%), v0.15 24/300 (8.0%). Existing destruction regression assertions and new global recovery/momentum tests passed. Targeted adversity policy on 200 identical seeds: [{"version":"v0.15","pass":2,"maxStage":17,"heals":914,"withRecovery":150,"meanTurns":38.19,"medianURA":2585,"reachedURA":5,"meanMaxSourceBonus":0.68,"maxMomentum":0},{"version":"v0.16","pass":138,"maxStage":24,"heals":4218,"withRecovery":167,"meanTurns":88.77,"medianURA":6777,"reachedURA":141,"meanMaxSourceBonus":63.89,"maxMomentum":8}]. This is a heuristic policy test, not player win rate. Browser UI syntax checked; no real browser playtest. Campaign and endless cutoffs unchanged.
 
 Final regression: 17246 assertions passed; 300-seed existing rarity policy cleared 71/300 (23.7%), versus v0.16 117/300 (39%). Growth block, stacking, suppression fixtures passed.
+
+## v0.19 targeted comparison
+200 identical seeds, adversity heuristic policy, checkpoint medians conditional on reaching checkpoint: [{"version":"0.18.1","pass":53,"reached24":157,"median24":276,"reached30":152,"median30":450,"medianSourceGrowth30":6,"reached72":60,"median72":3256,"heals":2359},{"version":"0.19","pass":13,"reached24":151,"median24":259,"reached30":148,"median30":390,"medianSourceGrowth30":3,"reached72":24,"median72":2664,"heals":2003}]. Regular rarity-policy 24/300 clear (8%). Animation block byte-for-byte unchanged from v0.18.1.
