@@ -4,8 +4,8 @@ let n=300,reach=Array(12).fill(0),scores=Array.from({length:12},()=>[]);let endl
 for(let k=1;k<=n;k++){let s=g.newGame(k*2191);while(s.turn<180&&s.phase!=='lost'){if(s.phase==='won'){assert(g.continueEndless(s));endlessCount++;}if(s.phase==='relic')g.chooseRelic(s,s.relChoices[0]);assert.equal(s.phase,'ready');let trace=[];g.spin(s,trace);let ids=s.choices.slice().sort((a,b)=>g.D[b].r-g.D[a].r);let id=ids[0];g.chooseSymbol(s,s.deck.length<20||g.D[id].r>=2?id:null);if(s.phase==='race'){let j=s.race;g.runRace(s);if(j<12){scores[j].push(s.raceResult.score);if(s.raceResult.pass)reach[j]++;}assert.equal(s.raceResult.target,g.raceAt(j)[2]);if(s.endless&&s.raceResult.pass)maxEndless=Math.max(maxEndless,s.race-12);}}}
 console.log('300-run cumulative pass:',reach,'endless entered:',endlessCount,'max endless stages:',maxEndless);console.log('median reached-race scores:',scores.map(v=>v.sort((a,b)=>a-b)[Math.floor(v.length/2)]));
 // force high scores at each checkpoint to verify indefinite progression, including relic exhaustion.
-let s=g.newGame(44);let snapshots=[];for(let i=0;i<64;i++){let r=g.raceAt(i);s.turn=r[1];s.stats=Array(5).fill(r[2]*2);s.phase='race';g.runRace(s);assert(s.raceResult.pass);assert.equal(s.race,i+1);if(s.phase==='won'){let old=JSON.stringify([s.stats,s.deck,s.skills,s.relics]);assert(g.continueEndless(s));assert.equal(JSON.stringify([s.stats,s.deck,s.skills,s.relics]),old);}if(s.phase==='relic'){assert(s.relChoices.length>0);g.chooseRelic(s,s.relChoices[0]);}assert.equal(s.phase,'ready');assert.equal(new Set(s.relics).size,s.relics.length);if(i===18||i===63)snapshots.push([i+1,s.turn,s.relics.length,s.phase]);}
-assert.equal(s.relics.length,g.REL.length);assert.equal(s.raceHistory.length,64);assert.equal(s.endless,true);console.log('forced progression:',snapshots);console.log('first 5 endless targets:',Array.from({length:5},(_,i)=>g.raceAt(12+i)[2]));
+let s=g.newGame(44);let snapshots=[];for(let i=0;i<70;i++){let r=g.raceAt(i);s.turn=r[1];s.stats=Array(5).fill(r[2]*2);s.phase='race';g.runRace(s);assert(s.raceResult.pass);assert.equal(s.race,i+1);if(s.phase==='won'){let old=JSON.stringify([s.stats,s.deck,s.skills,s.relics]);assert(g.continueEndless(s));assert.equal(JSON.stringify([s.stats,s.deck,s.skills,s.relics]),old);}if(s.phase==='relic'){assert(s.relChoices.length>0);g.chooseRelic(s,s.relChoices[0]);}assert.equal(s.phase,'ready');assert.equal(new Set(s.relics).size,s.relics.length);if(i===18||i===69)snapshots.push([i+1,s.turn,s.relics.length,s.phase]);}
+assert.equal(s.relics.length,g.REL.length);assert.equal(s.raceHistory.length,70);assert.equal(s.endless,true);console.log('forced progression:',snapshots);console.log('first 5 endless targets:',Array.from({length:5},(_,i)=>g.raceAt(12+i)[2]));
 // failure at endless cutoff and strict monotonicity
 s.turn=g.raceAt(s.race)[1];s.stats=[0,0,0,0,0];s.phase='race';g.runRace(s);assert.equal(s.phase,'lost');assert.equal(g.continueEndless(s),false);for(let i=1;i<200;i++)assert(g.raceAt(i)[2]>g.raceAt(i-1)[2]);console.log('all assertions passed');
 // Deterministic fixtures: lock each supplied symbol to a board cell, check traces and exact effect results.
@@ -30,7 +30,7 @@ let steady=fixture([[1,'SPD01']],['steady','balance','starter']);fire(steady);as
 let study=fixture([[1,'STA13']],['study']);fire(study);assert.equal(uid(study,'STA13').bonus,2);
 let bingo=fixture([0,5,10,15].map(i=>[i,'SPD01']),['bingostar']);fire(bingo);assert.equal(bingo.gain[1],2); // spd and basic
 let rewards=fixture([[0,'POW15']]);rewards.phase='race';rewards.turn=6;rewards.stats=Array(5).fill(1000);g.runRace(rewards);assert(rewards.relChoices.some(id=>['hammer','magnet','supply','gloves','scrapbook','crusher','recycle','reinforce','repair','craft'].includes(id)));
-assert.equal(g.DB.length,124);assert.equal(g.REL.length,62);console.log('destruction targeting, caps, recycling, new symbols, new relics and trace totals passed');
+assert.equal(g.DB.length,128);assert.equal(g.REL.length,66);console.log('destruction targeting, caps, recycling, new symbols, new relics and trace totals passed');
 
  // v0.15 locked-board adversity tests.
 function exposure(s,id,age){uid(s,id).stress=age;return s;}
@@ -164,3 +164,19 @@ assert.equal(production(farmCluster,'STA24'),45);assert.equal(production(farmClu
 let noMealFarm=fixture([[12,'STA24'],[13,'STA08'],[17,'STA25']]);noMealFarm.farmBonus=9;fire(noMealFarm);assert.equal(production(noMealFarm,'STA24'),10);
 let brianOD=fixture([[2,'POW19'],[1,'POW02'],[3,'POW02']]);fire(brianOD);assert.equal(production(brianOD,'POW19'),67);
 console.log('overdrive expansion: farm mutual multipliers, no-meal guard, Brian stacking passed');
+
+// v0.23 deterministic research, no-op guards, isolation and stronger progression.
+let alignResearch=fixture([[6,'WIS08'],[7,'SPD01']]);let alignTrace=fire(alignResearch);assert.equal(alignResearch.research,3);assert.equal(alignResearch.researchGain,3);assert.equal(alignResearch.board.find(x=>x?.id==='SPD01').match,true);assert.equal(alignTrace.filter(e=>e.type==='research').reduce((a,e)=>a+e.value,0),3);
+let noResearch=fixture([[6,'WIS08'],[5,'SPD01']]);fire(noResearch);assert.equal(noResearch.research,0);
+let convertResearch=fixture([[6,'WIS12'],[11,'SPD01']]);fire(convertResearch);assert.equal(convertResearch.research,2);assert.equal(convertResearch.board[11].a,1);assert.equal(convertResearch.deck.find(x=>x.id==='SPD01').id,'SPD01');
+let lockResearch=fixture([[4,'WIS09'],[9,'WIS01']],['researchgrant']);fire(lockResearch);assert.equal(lockResearch.research,3);assert.equal(lockResearch.locks[uid(lockResearch,'WIS01').uid],9);assert.equal(production(lockResearch,'WIS01'),4);
+let permanentResearch=fixture([[6,'WIS15'],[7,'SPD01']]);fire(permanentResearch);assert.equal(permanentResearch.research,5);assert.equal(uid(permanentResearch,'WIS15').bonus,2);assert(permanentResearch.deck.some(x=>g.D[x.id].a===0&&g.D[x.id].r===1));assert.equal(production(permanentResearch,'WIS15'),4);
+let duplicateResearch=fixture([[6,'WIS15'],[8,'WIS15'],[7,'SPD01']]);fire(duplicateResearch);assert.equal(duplicateResearch.research,5);assert.equal(duplicateResearch.deck.filter(x=>g.D[x.id].a===0&&g.D[x.id].r===1).length,1);
+let isolationResearch=fixture([[4,'WIS26'],[9,'WIS25'],[14,'WIS21'],[19,'WIS23'],[0,'SPD01']]);isolationResearch.research=200;fire(isolationResearch);assert.equal(production(isolationResearch,'WIS26'),12);for(let id of ['WIS25','WIS21','WIS23','SPD01'])assert.equal(production(isolationResearch,id),2);assert.equal(isolationResearch.researchGain,0);
+for(let [rp,l,m] of [[0,0,1],[9,0,1],[10,1,1.5],[30,2,2],[60,3,3],[100,4,4],[200,5,6],[300,6,7],[500,8,9]]){assert.equal(g.researchLevel({research:rp}),l);assert.equal(g.researchMultiplier({research:rp}),m);}
+let rerollResearch=fixture(Array.from({length:20},(_,i)=>[i,i===4?'WIS17':['SPD01','STA01','POW01','GUT01','WIS01'][(i+1)%5]]));g.add(rerollResearch,'SPD01');fire(rerollResearch);assert.equal(rerollResearch.research,2);assert.equal(new Set(rerollResearch.board.filter(Boolean).map(x=>x.uid)).size,20);
+let noReroll=fixture(Array.from({length:20},(_,i)=>[i,i===4?'WIS17':['SPD01','STA01','POW01','GUT01','WIS01'][i%5]]));fire(noReroll);assert.equal(noReroll.research,0);
+let oldResearch=fixture([[4,'WIS26']]);delete oldResearch.research;delete oldResearch.researchGain;fire(oldResearch);assert.equal(oldResearch.research,0);assert.equal(oldResearch.researchGain,0);
+assert.deepEqual(g.RACES.map(r=>r[2]),[19,55,105,185,290,460,720,1200,1700,2400,3400,4800]);assert.equal(g.raceAt(12)[2],6440);
+let previousResult=g.newGame(1);previousResult.phase='won';previousResult.race=12;previousResult.turn=72;previousResult.raceResult={target:2600};assert.equal(g.currentRace(previousResult)[2],2600);
+console.log('research alignment, temporary/permanent conversion, locks, no-op and duplicate guards, reroll uniqueness, thresholds, other-archetype isolation, legacy and race targets passed');
