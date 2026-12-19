@@ -1,3 +1,10 @@
+# v0.24 — Quiet Effects
+
+- Original Web Audio synthesized, short sine-glide cues for effect buffs, research, growth, generation, transformation, eating/cooking, destruction, recovery, ordinary production, bingo/skills and race/turn results. No music, external audio assets or asset downloads.
+- Quiet default 20% volume. Master amplitude capped at 0.20 even at 100% volume; individual cues use soft 9ms attacks and decays. Single oscillator at a time, no queued sounds, global gap 260ms (170ms for milestone cues), at most 3 starts in any rolling second. Similar effect families are throttled, point-production cues at least 720ms apart. Each multi-target effect is a single cue. Pitch 150–720Hz; durations 55–190ms plus release.
+- Toolbar volume slider (0–100%) and mute toggle remember settings independently of game save. A volume change can preview one sound outside playback. AudioContext initialized only on a user gesture; missing/denied audio safely falls back to silence. Instant results, skipping animation, and hidden tab stop playback without queued events. Audio is not coupled to game RNG, and game.js and scoring are unchanged.
+- `node sfx.test.js`, `node ui.test.js`, and `node test.js` passed (100-event same-time stress, 1,000-event continuous burst, voice/cap constraints, quiet gain, cancellation, mute/settings persistence, unsupported browser and all prior gameplay regression). Local browser executable unavailable, so actual speaker output and deployed Pages not verified.
+
 # v0.23.1 — Small deck balance tuning
 
 - Speed: high-performance treadmill adjacent speed production +3 → +2; spikes own production with 3+ adjacent speed ×3 → ×2.5. All bingo and skill progression preserved.
