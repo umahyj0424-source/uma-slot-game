@@ -1,3 +1,13 @@
+# v0.23.1 — Small deck balance tuning
+
+- Speed: high-performance treadmill adjacent speed production +3 → +2; spikes own production with 3+ adjacent speed ×3 → ×2.5. All bingo and skill progression preserved.
+- Stamina / food: ordinary cooking all stats +4 → +5, lunch helper per nearby food +2 → +3, dessert McQueen charge stamina +35 → +40. Food stocks, recipes, farm growth and nutrition unchanged.
+- Power / destruction: sandbag, iron ball, training dummy and Vodka base production 1 → 2. Their base production is also correctly displayed in draft/detail UI; Gentildonna absorbs the stronger equipment base when broken. Sandbag destruction +10 → +12, iron ball +6 → +8, training dummy +8 → +10. Destruction caps, draft rarity, producer frequencies and synergy multipliers unchanged.
+- Guts / adversity: resolve active exposure +3 → +4 (cap +24 retained); adversity recovery bonus Guts +5 → +6 per recovered exposure. Negative penalties, recovery mechanics and permanent growth thresholds unchanged.
+- Wisdom / research: research lead adjacent research multiplier ×2 → ×1.75, integrated lab per neighbor ×2 → ×1.8, research network per neighbor ×1.5 → ×1.4. RP gain, levels, base research multiplier, actions and new symbols unchanged.
+- Race thresholds (including all first 200 regular/endless targets), roster IDs, rarity and tags, relic IDs, save key and animation sequence unchanged, validated. Existing acquired bonuses and stats preserved. `node test.js` and `node ui.test.js` passed, including targeted numeric fixtures and save UI mock. Browser deployment not verified.
+- Same 120 seeded archetype policy runs each, v0.23 → v0.23.1 campaign clears: speed 100→101, food 67→68, destruction 20→24, adversity 49→49, research 107→108. Reached-turn-72 median weighted scores: speed 30179→29034; food 8664→8703; destruction 11836→15407; adversity 16132→16215; research 122608→83071. Destruction stage 2 clears 61→79. Research max turn gain over the 186-turn test declined from 187371968 to 40676710. Still unequal success rates; these are heuristic simulations, not player win rates. Changes may alter sampled trajectories even with identical seeds. General rarity policy 43/300 campaign clears (unchanged).
+
 # v0.23 — Research Overdrive
 
 - Wisdom is now research/board optimization. 128 active symbols (4 new: analysis computer, research notebook, research lead, integrated lab), 66 relics (4 new research relics). 19 research-tagged symbols; basic Wisdom, dedicated recovery, food and destruction Wisdom symbols are excluded from the research multiplier.

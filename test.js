@@ -17,11 +17,11 @@ const uid=(s,id)=>s.deck.find(x=>x.id===id);
 const production=(s,id)=>s.board.find(x=>x?.id===id).value;
 for(const id of ['POW15','POW16','POW19']){let s=fixture([[6,id],[0,'SPD01'],[1,'SPD15'],[2,'STA11'],[5,'POW02'],[7,'POW04'],[10,'POW19'],[11,'SPD21'],[12,'POW21'],[19,'POW11']]);let trace=fire(s);for(let e of breaks(trace)){let src=s.board[e.source],target=s.board[e.cell];assert(g.D[target.id].tags.includes('BREAKABLE'));assert(Math.abs(e.source%5-e.cell%5)<=1&&Math.abs(Math.floor(e.source/5)-Math.floor(e.cell/5))<=1);assert(g.D[src.id].tags.includes('DESTROYER'));}for(let keep of ['SPD01','SPD15','STA11','POW19','POW11'])assert(count(s,keep)>0);assert.equal(new Set(breaks(trace).map(e=>e.cell)).size,breaks(trace).length);}
 for(const [id,cap] of [['POW15',2],['POW16',1],['POW19',3]])for(const hammer of [false,true]){let s=fixture([[6,id],...[0,1,2,5,7,10,11,12].map(p=>[p,'POW02'])],hammer?['hammer']:[]);assert.equal(breaks(fire(s)).length,cap+Number(hammer));}
-let r=fixture([[6,'POW15'],[7,'POW04'],[12,'POW08'],[11,'POW05']],['recycle','gloves','magnet','scrapbook']);let tr=fire(r);assert.equal(breaks(tr).length,1);assert.equal(count(r,'POW04'),2);assert.equal(count(r,'POW05'),2);assert.equal(uid(r,'POW15').bonus,2);assert.equal(r.gain[2],6+5+production(r,'POW15')+production(r,'POW08'));
-let a=fixture([[6,'POW15'],[5,'POW02'],[7,'POW02'],[11,'POW12'],[12,'GUT21'],[10,'WIS21'],[2,'GUT20']],['crusher']);fire(a);assert.equal(production(a,'POW15'),216);assert.equal(uid(a,'GUT21').bonus,1);assert.equal(uid(a,'WIS21').breakCharge,1); // research sees only one of the two targets
+let r=fixture([[6,'POW15'],[7,'POW04'],[12,'POW08'],[11,'POW05']],['recycle','gloves','magnet','scrapbook']);let tr=fire(r);assert.equal(breaks(tr).length,1);assert.equal(count(r,'POW04'),2);assert.equal(count(r,'POW05'),2);assert.equal(uid(r,'POW15').bonus,3);assert.equal(r.gain[2],8+5+production(r,'POW15')+production(r,'POW08'));
+let a=fixture([[6,'POW15'],[5,'POW02'],[7,'POW02'],[11,'POW12'],[12,'GUT21'],[10,'WIS21'],[2,'GUT20']],['crusher']);fire(a);assert.equal(production(a,'POW15'),360);assert.equal(uid(a,'GUT21').bonus,1);assert.equal(uid(a,'WIS21').breakCharge,1); // research sees only one of the two targets
 let research=fixture([[6,'POW15'],[5,'POW02'],[7,'POW02'],[11,'WIS21']]);fire(research);assert.equal(count(research,'POW21'),1);assert.equal(uid(research,'WIS21').breakCharge,0);
 let supply=fixture([[6,'STA21',0,1]],['supply'],2);fire(supply);assert.equal(supply.deck.length,3);
-let reinforced=fixture([[2,'POW02']],['reinforce','permit']);fire(reinforced);assert.equal(production(reinforced,'POW02'),12);
+let reinforced=fixture([[2,'POW02']],['reinforce','permit']);fire(reinforced);assert.equal(production(reinforced,'POW02'),16);
 let seed=fixture([[1,'STA03']],['seedbox']);fire(seed);assert.equal(uid(seed,'STA03').charge,2);
 let food=fixture([[0,'SPD15'],[1,'SPD02']],['canteen']);fire(food);assert.equal(food.gain[1],2);
 let team=fixture([[0,'SPD07'],[1,'STA13'],[5,'POW12']],['team']);fire(team);assert.equal(production(team,'SPD07'),6);
@@ -100,7 +100,7 @@ console.log('v0.19.1 two multipliers and unchanged status generation passed');
 
  // Gourmet fixed-board tests: no accidental consumption rewards or duplicated claims.
 let cookOnly=fixture([[6,'POW09'],[5,'SPD02'],[7,'SPD02']],['canteen','lunch']);
-let ct=fire(cookOnly);assert.equal(ct.filter(e=>e.type==='remove'&&e.why==='cook').length,2);assert.equal(count(cookOnly,'SPD09'),1);assert.equal(cookOnly.gain[0],4);assert.equal(cookOnly.gain[1],4);
+let ct=fire(cookOnly);assert.equal(ct.filter(e=>e.type==='remove'&&e.why==='cook').length,2);assert.equal(count(cookOnly,'SPD09'),1);assert.equal(cookOnly.gain[0],5);assert.equal(cookOnly.gain[1],5);
 let premium=fixture([[6,'POW13'],[5,'SPD09'],[7,'STA23'],[11,'SPD15']]);let pt=fire(premium);assert.equal(count(premium,'WIS24'),1);assert.equal(pt.filter(e=>e.type==='remove'&&e.why==='consume').length,0);assert.equal(uid(premium,'SPD15').bonus,0);
 let rawOguri=fixture([[6,'SPD15'],[5,'SPD02'],[7,'STA02'],[11,'POW23']]);fire(rawOguri);assert.equal(uid(rawOguri,'SPD15').bonus,4);
 let highOguri=fixture([[6,'SPD15'],[7,'POW18']]);fire(highOguri);assert.equal(uid(highOguri,'SPD15').bonus,7);assert.equal(uid(highOguri,'SPD15').nutritionCredit,0);
@@ -123,7 +123,7 @@ let foodReward=fixture([[6,'STA08']]);foodReward.phase='race';foodReward.turn=6;
 console.log('food stock, chef reward and targeted offers passed');
 
 let foodBuff=fixture([[6,'SPD15'],[5,'SPD02'],[7,'STA02'],[11,'POW23']]);let fb=fire(foodBuff);assert.equal(uid(foodBuff,'SPD15').bonus,4);assert.equal(foodBuff.gain[1],3);assert.equal(foodBuff.gain[2],3);
-let dessertBuff=fixture([[6,'STA26'],[7,'POW18']]);uid(dessertBuff,'STA26').nutritionCredit=1;let dbt=fire(dessertBuff);assert(dbt.some(e=>e.type==='gain'&&e.a===1&&e.value===35));
+let dessertBuff=fixture([[6,'STA26'],[7,'POW18']]);uid(dessertBuff,'STA26').nutritionCredit=1;let dbt=fire(dessertBuff);assert(dbt.some(e=>e.type==='gain'&&e.a===1&&e.value===40));
 console.log('v0.20.2 food flat rewards passed');
 
 let farm=fixture([[6,'POW13'],[5,'SPD02'],[7,'STA02'],[16,'STA24'],[1,'STA08'],[19,'SPD01']]);farm.farmCredit=1;let ft2=fire(farm);
@@ -151,7 +151,7 @@ let evolved=fixture([0,5,10,15].map(i=>[i,'SPD01']));evolved.skills=['spd'];evol
 let oldSkill=fixture([[0,'SPD01']]);oldSkill.skills=['spd'];delete oldSkill.skillXP;fire(oldSkill);assert.equal(g.skillLevel(oldSkill,'spd'),1);assert.equal(production(oldSkill,'SPD01'),2);
 console.log('speed cluster, skill unlock, next-turn upgrades, XP caps, non-speed isolation and legacy passed');
 
-let odBreak=fixture([[6,'POW15',9],[5,'POW02'],[7,'POW02'],[11,'GUT21']]);let odTrace=fire(odBreak);assert.equal(breaks(odTrace).length,2);assert.equal(uid(odBreak,'POW15').bonus,11);assert.equal(production(odBreak,'POW15'),96);
+let odBreak=fixture([[6,'POW15',9],[5,'POW02'],[7,'POW02'],[11,'GUT21']]);let odTrace=fire(odBreak);assert.equal(breaks(odTrace).length,2);assert.equal(uid(odBreak,'POW15').bonus,13);assert.equal(production(odBreak,'POW15'),112);
 let odFood=fixture([[6,'SPD15',9],[5,'SPD02'],[7,'STA02'],[11,'POW23'],[1,'GUT25'],[12,'POW24']]);fire(odFood);assert.equal(uid(odFood,'SPD15').bonus,13);assert.equal(production(odFood,'SPD15'),1312);
 let odToken=fixture([[2,'POW22',9],[6,'GUT22'],[8,'GUT22']]);fire(odToken);assert.equal(production(odToken,'POW22'),240);
 let pureSpeed=fixture(Array.from({length:20},(_,i)=>[i,'SPD01']));fire(pureSpeed);assert(!pureSpeed.skills.includes('all'));
@@ -180,3 +180,16 @@ let oldResearch=fixture([[4,'WIS26']]);delete oldResearch.research;delete oldRes
 assert.deepEqual(g.RACES.map(r=>r[2]),[19,55,105,185,290,460,720,1200,1700,2400,3400,4800]);assert.equal(g.raceAt(12)[2],6440);
 let previousResult=g.newGame(1);previousResult.phase='won';previousResult.race=12;previousResult.turn=72;previousResult.raceResult={target:2600};assert.equal(g.currentRace(previousResult)[2],2600);
 console.log('research alignment, temporary/permanent conversion, locks, no-op and duplicate guards, reroll uniqueness, thresholds, other-archetype isolation, legacy and race targets passed');
+
+// v0.23.1: precise numeric balance checks without changing the core deck engines.
+let tunedTread=fixture([[0,'SPD08'],[5,'SPD01']]);fire(tunedTread);assert.equal(production(tunedTread,'SPD01'),6);
+let tunedSpike=fixture([[0,'SPD11'],[1,'SPD01'],[5,'SPD01'],[6,'SPD01']]);fire(tunedSpike);assert.equal(production(tunedSpike,'SPD11'),5);
+let equipment=fixture([[2,'POW02'],[7,'POW04'],[12,'POW21'],[17,'POW16']]); // Vodka will claim adjacent equipment.
+let equipmentTrace=fire(equipment);assert.equal(breaks(equipmentTrace).length,1);assert.equal(production(equipment,'POW02'),4);assert.equal(production(equipment,'POW04'),4);assert.equal(production(equipment,'POW16'),8);assert(equipmentTrace.some(e=>e.type==='gain'&&e.a===2&&e.value===10));
+let sandbag=fixture([[2,'POW16'],[3,'POW02']]);let sandTrace=fire(sandbag);assert(sandTrace.some(e=>e.type==='gain'&&e.a===2&&e.value===12));
+let mealPrep=fixture([[3,'GUT25'],[2,'SPD02'],[4,'STA02']]);fire(mealPrep);assert.equal(production(mealPrep,'GUT25'),14);
+let exposureBoost=fixture([[18,'GUT06'],[0,'GUT02'],[1,'SPD01']]);fire(exposureBoost);assert.equal(production(exposureBoost,'GUT06'),10);
+let resolveBoost=exposure(fixture([[3,'GUT11'],[0,'GUT02'],[1,'STA22']]),'GUT02',1);let resTrace=fire(resolveBoost);assert(resTrace.some(e=>e.type==='gain'&&e.a===3&&e.value===12));
+let labBalance=fixture([[4,'WIS29'],[9,'WIS26'],[3,'WIS27']],['researchnetwork']);labBalance.research=200;fire(labBalance);assert.equal(production(labBalance,'WIS29'),Math.floor(51*2*Math.pow(1.8,2)*6*Math.pow(1.4,2)));
+let leadBalance=fixture([[4,'WIS28'],[9,'WIS26'],[3,'WIS12'],[8,'SPD01']]);let leadTrace=fire(leadBalance);assert.equal(leadBalance.researchGain,2);assert(leadTrace.some(e=>e.type==='buff'&&e.label==='×1.75'&&e.targets.length===2));
+console.log('v0.23.1 numeric fixtures: speed, equipment, food, adversity, research and unchanged race targets passed');
