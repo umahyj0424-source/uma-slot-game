@@ -16,7 +16,7 @@ let race=boot({...s,race:null});assert.equal(race.state.race,0);assert.deepEqual
 for(const broken of [{...s,stats:null},{...s,deck:null},{...s,phase:'unknown'}]){let b=boot(broken);assert.equal(b.state.turn,0);assert.equal(b.store.get(key),JSON.stringify(broken));assert.equal(b.store.get(key+'_recovery_backup'),JSON.stringify(broken));assert(b.notice.includes('백업'));}
 let invalid=boot(undefined,'{broken');assert.equal(invalid.store.get(key+'_recovery_backup'),'{broken');
 for(let seed=1;seed<=12;seed++){let s=g.newGame(seed*2191);while(s.turn<84&&s.phase!=='lost'){if(s.phase==='won'){boot(s);g.continueEndless(s);continue;}if(s.phase==='relic'){boot(s);g.chooseRelic(s,s.relChoices[0]);}g.spin(s);boot(s);g.chooseSymbol(s,s.choices[0]);if(s.phase==='race'){boot(s);g.runRace(s);}}boot(s);}
-assert(html.includes('game.js?v=025'));assert(html.includes('ui.js?v=026'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
+assert(html.includes('game.js?v=027'));assert(html.includes('ui.js?v=027'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
 
 
 let legacyResearch=g.newGame(9);delete legacyResearch.research;delete legacyResearch.researchGain;assert.equal(boot(legacyResearch).state.research,0);
@@ -72,4 +72,17 @@ console.log('Audio controls: lazy creation, default volume, mute persistence, re
  assert(el('pickWindow').open);
  assert(el('draft').innerHTML.includes('data-rel'));
  console.log('Choice dialog, deck inspection, repeated removal, growth priority and last copy guard passed');
+}
+{
+ const save=g.newGame(88);
+ Object.assign(save,{turn:72,race:11,phase:'race',stats:Array(5).fill(50000)});
+ g.runRace(save);
+ assert(boot(save).el('draft').innerHTML.includes('30,000'));
+ g.continueEndless(save);
+ const resumed=boot(save);
+ assert(resumed.status.includes('30,000')&&resumed.status.includes('36,000'));
+ vm.runInContext('showRoadmap()',resumed.context);
+ const schedule=resumed.el('modalBody').innerHTML;
+ assert(schedule.includes('30,000')&&schedule.includes('36,000')&&schedule.includes('50,000'));
+ console.log('URA dialog, loaded targets, and roadmap passed');
 }

@@ -1,3 +1,7 @@
+# v0.27 — Endless race targets
+
+After URA, stage n starts at 1. Use the higher of the original course target and round(URA clear score × 0.5 × 1.2^n). The score is fixed at URA, independent of subsequent training. Existing completed results retain their recorded targets. Missing URA records use the original curve. The regular 72 turns and 6-turn race intervals are unchanged.
+
 # v0.26 — Quick pick
 
 Symbol, relic and final choices open in a dialog. Close to inspect the board and reopen from the board header. Removal mode spends one ticket per red button click, lowest permanent bonus first.

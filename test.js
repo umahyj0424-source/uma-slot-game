@@ -1,7 +1,7 @@
 'use strict';
 const g=require('./game.js'), assert=require('node:assert/strict');
 let n=300,reach=Array(12).fill(0),scores=Array.from({length:12},()=>[]);let endlessCount=0,maxEndless=0;
-for(let k=1;k<=n;k++){let s=g.newGame(k*2191);while(s.turn<180&&s.phase!=='lost'){if(s.phase==='won'){assert(g.continueEndless(s));endlessCount++;}if(s.phase==='relic')g.chooseRelic(s,s.relChoices[0]);assert.equal(s.phase,'ready');let trace=[];g.spin(s,trace);let ids=s.choices.slice().sort((a,b)=>g.D[b].r-g.D[a].r);let id=ids[0];g.chooseSymbol(s,s.deck.length<20||g.D[id].r>=2?id:null);if(s.phase==='race'){let j=s.race;g.runRace(s);if(j<12){scores[j].push(s.raceResult.score);if(s.raceResult.pass)reach[j]++;}assert.equal(s.raceResult.target,g.raceAt(j)[2]);if(s.endless&&s.raceResult.pass)maxEndless=Math.max(maxEndless,s.race-12);}}}
+for(let k=1;k<=n;k++){let s=g.newGame(k*2191);while(s.turn<180&&s.phase!=='lost'){if(s.phase==='won'){assert(g.continueEndless(s));endlessCount++;}if(s.phase==='relic')g.chooseRelic(s,s.relChoices[0]);assert.equal(s.phase,'ready');let trace=[];g.spin(s,trace);let ids=s.choices.slice().sort((a,b)=>g.D[b].r-g.D[a].r);let id=ids[0];g.chooseSymbol(s,s.deck.length<20||g.D[id].r>=2?id:null);if(s.phase==='race'){let j=s.race;g.runRace(s);if(j<12){scores[j].push(s.raceResult.score);if(s.raceResult.pass)reach[j]++;}assert.equal(s.raceResult.target,g.raceAt(j,s)[2]);if(s.endless&&s.raceResult.pass)maxEndless=Math.max(maxEndless,s.race-12);}}}
 console.log('300-run cumulative pass:',reach,'endless entered:',endlessCount,'max endless stages:',maxEndless);console.log('median reached-race scores:',scores.map(v=>v.sort((a,b)=>a-b)[Math.floor(v.length/2)]));
 // force high scores at each checkpoint to verify indefinite progression, including relic exhaustion.
 let s=g.newGame(44);let snapshots=[];for(let i=0;i<70;i++){let r=g.raceAt(i);s.turn=r[1];s.stats=Array(5).fill(r[2]*2);s.phase='race';g.runRace(s);assert(s.raceResult.pass);assert.equal(s.race,i+1);if(s.phase==='won'){let old=JSON.stringify([s.stats,s.deck,s.skills,s.relics]);assert(g.continueEndless(s));assert.equal(JSON.stringify([s.stats,s.deck,s.skills,s.relics]),old);}if(s.phase==='relic'){assert(s.relChoices.length>0);g.chooseRelic(s,s.relChoices[0]);}assert.equal(s.phase,'ready');assert.equal(new Set(s.relics).size,s.relics.length);if(i===18||i===69)snapshots.push([i+1,s.turn,s.relics.length,s.phase]);}
@@ -193,3 +193,26 @@ let resolveBoost=exposure(fixture([[3,'GUT11'],[0,'GUT02'],[1,'STA22']]),'GUT02'
 let labBalance=fixture([[4,'WIS29'],[9,'WIS26'],[3,'WIS27']],['researchnetwork']);labBalance.research=200;fire(labBalance);assert.equal(production(labBalance,'WIS29'),Math.floor(51*2*Math.pow(1.8,2)*6*Math.pow(1.4,2)));
 let leadBalance=fixture([[4,'WIS28'],[9,'WIS26'],[3,'WIS12'],[8,'SPD01']]);let leadTrace=fire(leadBalance);assert.equal(leadBalance.researchGain,2);assert(leadTrace.some(e=>e.type==='buff'&&e.label==='×1.75'&&e.targets.length===2));
 console.log('v0.23.1 numeric fixtures: speed, equipment, food, adversity, research and unchanged race targets passed');
+{
+ const run=g.newGame(777);
+ run.stats=Array(5).fill(50000);run.phase='race';run.race=11;run.turn=72;
+ g.runRace(run);
+ assert.equal(run.phase,'won');
+ assert.equal(g.currentRace(run)[2],4800);
+ assert.deepEqual([12,13,14,15,16,21].map(i=>g.raceAt(i,run)[2]),[30000,36000,43200,51840,62208,154793]);
+ assert(g.continueEndless(run));
+ for(const score of [29999,30000]){
+  const copy=JSON.parse(JSON.stringify(run));
+  Object.assign(copy,{phase:'race',turn:78,stats:Array(5).fill(score)});
+  assert.equal(g.currentRace(copy)[2],30000);
+  g.runRace(copy);
+  assert.equal(copy.raceResult.pass,score===30000);
+  assert.equal(copy.raceResult.target,30000);
+  assert.equal(g.currentRace(copy)[2],score===30000?36000:30000);
+ }
+ assert.equal(g.raceAt(12,{raceHistory:[{stage:12,pass:true,score:4800}]})[2],6440);
+ assert.equal(g.raceAt(12,{raceHistory:[]})[2],6440);
+ assert.equal(g.raceAt(12,{raceHistory:[{stage:12,pass:true,score:50001}]})[2],30001);
+ assert.equal(g.raceAt(35,run)[2],g.raceAt(35)[2]);
+ console.log('URA compound, fallback, rounding, floor and exact threshold passed');
+}
