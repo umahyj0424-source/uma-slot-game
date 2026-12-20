@@ -16,7 +16,7 @@ let race=boot({...s,race:null});assert.equal(race.state.race,0);assert.deepEqual
 for(const broken of [{...s,stats:null},{...s,deck:null},{...s,phase:'unknown'}]){let b=boot(broken);assert.equal(b.state.turn,0);assert.equal(b.store.get(key),JSON.stringify(broken));assert.equal(b.store.get(key+'_recovery_backup'),JSON.stringify(broken));assert(b.notice.includes('백업'));}
 let invalid=boot(undefined,'{broken');assert.equal(invalid.store.get(key+'_recovery_backup'),'{broken');
 for(let seed=1;seed<=12;seed++){let s=g.newGame(seed*2191);while(s.turn<84&&s.phase!=='lost'){if(s.phase==='won'){boot(s);g.continueEndless(s);continue;}if(s.phase==='relic'){boot(s);g.chooseRelic(s,s.relChoices[0]);}g.spin(s);boot(s);g.chooseSymbol(s,s.choices[0]);if(s.phase==='race'){boot(s);g.runRace(s);}}boot(s);}
-assert(html.includes('game.js?v=027'));assert(html.includes('ui.js?v=0271'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
+assert(html.includes('game.js?v=027'));assert(html.includes('ui.js?v=028'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
 
 
 let legacyResearch=g.newGame(9);delete legacyResearch.research;delete legacyResearch.researchGain;assert.equal(boot(legacyResearch).state.research,0);
@@ -100,4 +100,50 @@ console.log('Audio controls: lazy creation, default volume, mute persistence, re
  assert(!el('modal').open);
  assert.equal(before,vm.runInContext('JSON.stringify(s)',context));
  console.log('Trainer guide content, modal and game state passed');
+}
+{
+ const {context,el}=boot(g.newGame(12));
+ const run=code=>vm.runInContext(code,context);
+ const cells=Array.from({length:20},()=>({dataset:{}}));
+ el('board').querySelector=q=>cells[Number(q.match(/\d+/)[0])];
+ el('board').querySelectorAll=()=>cells;
+ run("s.board=['SPD19','SPD01','SPD07','POW15','POW04'].map(id=>({id}))");
+ const before=run('JSON.stringify(s)');
+ const trace=[
+  {type:'buff',cell:0,targets:[1,2],label:'×2'},
+  {type:'remove',cell:4,source:3,why:'destroy'},
+  {type:'research',cell:2,value:5,reason:'영구 심볼 개량'},
+  {type:'transform',cell:1,source:2,id:'SPD02'},
+  {type:'growth',cell:3,value:2},
+  {type:'spawn',cell:-1,id:'POW05'},
+  {type:'buff',cell:2,targets:[1],label:'×0.5'},
+  {type:'production',value:10}
+ ];
+ context.trace=trace;
+ run('animating=true;cacheSynergies(trace);showSynergy(synergyRows[0])');
+ assert.equal(run('synergyRows.length'),7);
+ assert.equal(cells[0].dataset.trigger,'발동');
+ assert.equal(cells[2].dataset.effect,'×2');
+ assert(el('reviewBoard').hidden);
+ run('hideSynergy();showSynergy(synergyRows[1])');
+ assert(!cells[0].dataset.trigger);
+ assert.equal(cells[3].dataset.trigger,'발동');
+ assert.equal(cells[4].dataset.effect,'파괴');
+ assert.equal(run('synergyRows[6].tone'),'red');
+ run('finishFX();animating=false;syncSynergyButtons()');
+ assert(el('synergyStrip').hidden && !el('reviewPick').hidden);
+ el('reviewPick').onclick();
+ assert(el('modalBody').innerHTML.includes('젠틸돈나 → 철구'));
+ assert.equal(before,run('JSON.stringify(s)'));
+ run('resetCombo()');assert(el('reviewBoard').hidden);
+ const all=new Set();
+ for(let seed=1;seed<=80;seed++){
+  const state=g.newGame(seed),events=[];
+  for(const id of ['SPD07','SPD15','POW15','POW04','WIS15','STA08','STA03','WIS09','WIS26','GUT08'])g.add(state,id);
+  g.spin(state,events);
+  context.events=events;context.board=state.board;
+  const rows=run('events.filter(e=>comboTypes.includes(e.type)).map(e=>describeSynergy(e,board))');
+  for(const row of rows){all.add(row.kind);assert(!/undefined|NaN/.test(JSON.stringify(row)))}
+ }
+ console.log('Synergy highlights, review and trace tests passed', ...all);
 }
