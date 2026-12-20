@@ -4,7 +4,7 @@ const game=fs.readFileSync(__dirname+'/game.js','utf8'),sfx=fs.readFileSync(__di
 const key='lbt_v016_momentum';
 function boot(saved,raw,options={}){
  const nodes=new Map(),store=new Map(options.settings||[]);if(raw!==undefined)store.set(key,raw);else if(saved!==undefined)store.set(key,JSON.stringify(saved));
- function el(id){if(!nodes.has(id))nodes.set(id,{id,innerHTML:'',textContent:'',value:'',style:{},dataset:{},classList:{toggle(){},add(){},remove(){}},querySelectorAll(){return[]},querySelector(){return null},addEventListener(){},replaceChildren(){},setAttribute(){}});return nodes.get(id)}
+ function el(id){if(!nodes.has(id))nodes.set(id,{id,innerHTML:'',textContent:'',value:'',style:{},dataset:{},classList:{toggle(){},add(){},remove(){}},showModal(){this.open=true},close(){this.open=false},querySelectorAll(){return[]},querySelector(){return null},addEventListener(){},replaceChildren(){},setAttribute(){}});return nodes.get(id)}
  const context={document:{getElementById:el,documentElement:el('html')},window:{AudioContext:options.AudioContext,matchMedia:()=>({matches:false,addEventListener(){}})},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},console:{error(){},warn(){}}};
  vm.createContext(context);vm.runInContext(game,context);vm.runInContext(sfx,context);vm.runInContext(fs.readFileSync(__dirname+'/symbols.js','utf8'),context);vm.runInContext(ui,context);
  assert(context.window.lbtBootComplete);assert(el('status').innerHTML.includes('racehead'));assert(el('board').innerHTML.includes('lane'));assert(el('actions').innerHTML.includes('mainAction'));assert(el('deck').innerHTML.includes('보유 심볼'));
@@ -16,7 +16,7 @@ let race=boot({...s,race:null});assert.equal(race.state.race,0);assert.deepEqual
 for(const broken of [{...s,stats:null},{...s,deck:null},{...s,phase:'unknown'}]){let b=boot(broken);assert.equal(b.state.turn,0);assert.equal(b.store.get(key),JSON.stringify(broken));assert.equal(b.store.get(key+'_recovery_backup'),JSON.stringify(broken));assert(b.notice.includes('백업'));}
 let invalid=boot(undefined,'{broken');assert.equal(invalid.store.get(key+'_recovery_backup'),'{broken');
 for(let seed=1;seed<=12;seed++){let s=g.newGame(seed*2191);while(s.turn<84&&s.phase!=='lost'){if(s.phase==='won'){boot(s);g.continueEndless(s);continue;}if(s.phase==='relic'){boot(s);g.chooseRelic(s,s.relChoices[0]);}g.spin(s);boot(s);g.chooseSymbol(s,s.choices[0]);if(s.phase==='race'){boot(s);g.runRace(s);}}boot(s);}
-assert(html.includes('game.js?v=025'));assert(html.includes('ui.js?v=025'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
+assert(html.includes('game.js?v=025'));assert(html.includes('ui.js?v=026'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
 
 
 let legacyResearch=g.newGame(9);delete legacyResearch.research;delete legacyResearch.researchGain;assert.equal(boot(legacyResearch).state.research,0);
@@ -38,4 +38,38 @@ console.log('Audio controls: lazy creation, default volume, mute persistence, re
  assert(vm.runInContext('DB.every(d=>symbolArt(d).includes("medal") && (portraits.includes(d.id)?symbolArt(d,true).includes("outfit"):symbolArt(d).includes("<svg")))',ctx));
  for(const name of ['faces','outfits'])assert.equal(fs.readFileSync(__dirname+'/art/'+name+'.webp').toString('ascii',8,12),'WEBP');
  console.log('All 128 symbol assets covered');
+}
+{
+ const run=g.newGame(31);
+ run.deck[0].bonus=5;
+ run.remove=2;
+ run.phase='draft'; run.choices=['STA02','SPD02','POW02'];
+ const {el,context,store}=boot(run),read=expr=>vm.runInContext(expr,context);
+ assert(el('pickWindow').open);
+ const offered=el('draft').innerHTML;
+ el('inspectBoard').onclick();
+ el('removeBtn').onclick();
+ assert(!el('pickWindow').open);
+ assert(el('deck').innerHTML.includes('data-cut="SPD01"'));
+ read("cutOne('SPD01')");
+ assert.equal(read("s.deck.find(x=>x.id==='SPD01').bonus"),5);
+ assert.equal(read('s.remove'),1);
+ assert(read('removeMode'));
+ assert(!el('pickWindow').open);
+ read("cutOne('STA01');cutOne('STA01')");
+ assert.equal(read('s.deck.length'),run.deck.length-2);
+ assert.equal(JSON.parse(store.get(key)).remove,0);
+ assert(!el('deck').innerHTML.includes('data-cut='));
+ el('mainAction').onclick();
+ assert(el('pickWindow').open);
+ assert.equal(el('draft').innerHTML,offered);
+ el('skip').onclick();
+ assert(!el('pickWindow').open);
+ read("s.deck=s.deck.slice(0,1);s.remove=1;removeMode=true;cutOne('SPD01');render()");
+ assert.equal(read('s.deck.length'),1);
+ assert.equal(read('s.remove'),1);
+ read("s.phase='relic';s.raceResult={name:'Test',rank:1};s.relChoices=[REL[0][0]];render()");
+ assert(el('pickWindow').open);
+ assert(el('draft').innerHTML.includes('data-rel'));
+ console.log('Choice dialog, deck inspection, repeated removal, growth priority and last copy guard passed');
 }

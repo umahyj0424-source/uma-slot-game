@@ -1,3 +1,7 @@
+# v0.26 — Quick pick
+
+Symbol, relic and final choices open in a dialog. Close to inspect the board and reopen from the board header. Removal mode spends one ticket per red button click, lowest permanent bonus first.
+
 # v0.25 — Symbol artwork
 
 Open index.html with game.js, sfx.js, symbols.js, ui.js and art/ together. 49 portraits with matching detail images and 79 SVG icons. Both WebP sheets use the same row-major 7 × 7 order defined in symbols.js. No gameplay or save changes.
