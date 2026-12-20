@@ -6,7 +6,7 @@ function boot(saved,raw,options={}){
  const nodes=new Map(),store=new Map(options.settings||[]);if(raw!==undefined)store.set(key,raw);else if(saved!==undefined)store.set(key,JSON.stringify(saved));
  function el(id){if(!nodes.has(id))nodes.set(id,{id,innerHTML:'',textContent:'',value:'',style:{},dataset:{},classList:{toggle(){},add(){},remove(){}},querySelectorAll(){return[]},querySelector(){return null},addEventListener(){},replaceChildren(){},setAttribute(){}});return nodes.get(id)}
  const context={document:{getElementById:el,documentElement:el('html')},window:{AudioContext:options.AudioContext,matchMedia:()=>({matches:false,addEventListener(){}})},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},console:{error(){},warn(){}}};
- vm.createContext(context);vm.runInContext(game,context);vm.runInContext(sfx,context);vm.runInContext(ui,context);
+ vm.createContext(context);vm.runInContext(game,context);vm.runInContext(sfx,context);vm.runInContext(fs.readFileSync(__dirname+'/symbols.js','utf8'),context);vm.runInContext(ui,context);
  assert(context.window.lbtBootComplete);assert(el('status').innerHTML.includes('racehead'));assert(el('board').innerHTML.includes('lane'));assert(el('actions').innerHTML.includes('mainAction'));assert(el('deck').innerHTML.includes('보유 심볼'));
  return {status:el('status').innerHTML,state:JSON.parse(vm.runInContext('JSON.stringify(s)',context)),notice:el('animMessage').textContent,store,el,context};
 }
@@ -16,7 +16,7 @@ let race=boot({...s,race:null});assert.equal(race.state.race,0);assert.deepEqual
 for(const broken of [{...s,stats:null},{...s,deck:null},{...s,phase:'unknown'}]){let b=boot(broken);assert.equal(b.state.turn,0);assert.equal(b.store.get(key),JSON.stringify(broken));assert.equal(b.store.get(key+'_recovery_backup'),JSON.stringify(broken));assert(b.notice.includes('백업'));}
 let invalid=boot(undefined,'{broken');assert.equal(invalid.store.get(key+'_recovery_backup'),'{broken');
 for(let seed=1;seed<=12;seed++){let s=g.newGame(seed*2191);while(s.turn<84&&s.phase!=='lost'){if(s.phase==='won'){boot(s);g.continueEndless(s);continue;}if(s.phase==='relic'){boot(s);g.chooseRelic(s,s.relChoices[0]);}g.spin(s);boot(s);g.chooseSymbol(s,s.choices[0]);if(s.phase==='race'){boot(s);g.runRace(s);}}boot(s);}
-assert(html.includes('game.js?v=024'));assert(html.includes('ui.js?v=024'));assert(html.includes('sfx.js?v=024'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
+assert(html.includes('game.js?v=025'));assert(html.includes('ui.js?v=025'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
 
 
 let legacyResearch=g.newGame(9);delete legacyResearch.research;delete legacyResearch.researchGain;assert.equal(boot(legacyResearch).state.research,0);
@@ -30,3 +30,12 @@ const restoredAudio=boot(undefined,undefined,{AudioContext:AudioStub,settings:[.
 restoredAudio.el('soundVolume').value='45';restoredAudio.el('soundVolume').oninput();assert.equal(restoredAudio.el('soundValue').textContent,'45%');assert.equal(restoredAudio.store.get('lbt_sfx_volume'),'45');restoredAudio.el('soundMute').onclick();restoredAudio.el('soundMute').onclick();assert.equal(restoredAudio.el('soundValue').textContent,'45%');assert.equal(AudioStub.count,1);assert(!restoredAudio.store.has(key));
 assert.equal(fresh.el('soundValue').textContent,'미지원');assert(fresh.el('soundMute').disabled);assert(fresh.el('soundVolume').disabled);
 console.log('Audio controls: lazy creation, default volume, mute persistence, restore previous volume, unsupported safe fallback, no run-save mutation passed.');
+{
+ const ctx=vm.createContext({});
+ vm.runInContext(game,ctx);
+ vm.runInContext(fs.readFileSync(__dirname+'/symbols.js','utf8'),ctx);
+ assert.equal(vm.runInContext('new Set(portraits).size',ctx),49);
+ assert(vm.runInContext('DB.every(d=>symbolArt(d).includes("medal") && (portraits.includes(d.id)?symbolArt(d,true).includes("outfit"):symbolArt(d).includes("<svg")))',ctx));
+ for(const name of ['faces','outfits'])assert.equal(fs.readFileSync(__dirname+'/art/'+name+'.webp').toString('ascii',8,12),'WEBP');
+ console.log('All 128 symbol assets covered');
+}

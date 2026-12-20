@@ -1,3 +1,7 @@
+# v0.25 — Symbol artwork
+
+Open index.html with game.js, sfx.js, symbols.js, ui.js and art/ together. 49 portraits with matching detail images and 79 SVG icons. Both WebP sheets use the same row-major 7 × 7 order defined in symbols.js. No gameplay or save changes.
+
 # v0.24 — Quiet Effects
 
 - Original Web Audio synthesized, short sine-glide cues for effect buffs, research, growth, generation, transformation, eating/cooking, destruction, recovery, ordinary production, bingo/skills and race/turn results. No music, external audio assets or asset downloads.
