@@ -66,9 +66,52 @@ body:has(#pickWindow[open]){overflow:hidden}
 #draft .choice>:not(.ic){grid-column:2}
 #draft .heading .muted{display:none}
 }
+/* Trainer guide */
+#modal:has(.tg){overscroll-behavior:contain}
+#modal:has(.tg)>.heading{position:sticky;top:-20px;background:white;padding-block:12px;margin-block:-12px 0;z-index:2}
+.tg{font-size:13px;line-height:1.58;word-break:keep-all;overflow-wrap:anywhere}
+.tg p{margin:6px 0}.tg h3{font-size:15px;margin:17px 0 5px}
+.tg-intro{border-radius:11px;background:#ebf8f3;padding:12px 15px;color:#195947}
+.tg-intro>b{font-size:16px}.tg-intro p{margin-bottom:0}
+.tg-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;list-style:none;padding:0;margin:14px 0;counter-reset:step}
+.tg-steps li{counter-increment:step;color:#46586a;font-size:12px}
+.tg-steps b{display:inline-block;color:var(--ink);font-size:13px;margin-bottom:4px}
+.tg-steps b:before{content:counter(step);display:inline-grid;place-items:center;background:#237d67;color:white;border-radius:50%;width:19px;height:19px;margin-right:6px;font-size:11px}
+.tg-note,.tg-fold summary span{color:#566779;font-size:12px}
+.tg>details{border:1px solid var(--line);margin-top:6px;border-radius:10px}
+.tg summary{display:flex;align-items:center;padding:11px 13px;gap:10px;cursor:pointer;list-style:none;border-radius:9px}
+.tg summary::-webkit-details-marker{display:none}
+.tg summary:after{content:'+';margin-left:auto;font-size:18px;line-height:1;color:#526579}
+.tg details[open]>summary:after{content:'−'}
+.tg summary:hover,.tg details[open]>summary{background:#f5f8fa}
+.tg-deck{border-left:4px solid var(--a)!important}
+.tg-deck summary b{min-width:62px}
+.tg-deck .medal{width:29px;height:29px}
+.tg-body{padding:6px 14px 13px}
+.tg-flow{font-weight:750;margin-top:5px}
+.tg-flow span{color:var(--a)}
+.tg-tip{background:#eff8f5;border-radius:7px;padding:8px 11px}
+.tg-tip b{color:#1b715b;margin-right:5px}
+.tg-examples{margin-top:9px;border-top:1px solid var(--line)}
+.tg-examples summary{padding:9px 4px;color:#216954;font-weight:700}
+.tg-examples>div{display:flex;align-items:center;gap:13px;padding:7px 5px;font-size:12px}
+.tg-rp,.tg-patterns{display:flex;text-align:center;gap:4px;font-size:11px;margin:10px 0}
+.tg-rp div,.tg-patterns>div{flex:1;background:#f4f8fa;border-radius:7px;padding:7px 0}
+.tg-rp b{display:block;color:#237d67;font-size:14px}
+.tg-grid{display:grid;grid-template-columns:repeat(5,1fr);width:66px;gap:2px;margin:2px auto 6px}
+.tg-grid i{aspect-ratio:1;background:#dce4e9;border-radius:2px}.tg-grid .hit{background:#238168}
+@media(max-width:600px){
+#modal:has(.tg)>.heading{top:-14px}
+.tg-steps{grid-template-columns:1fr;gap:6px}.tg-steps br{display:none}.tg-steps b{margin:0 6px 0 0}
+.tg summary{gap:7px;padding:10px 8px;font-size:12px}
+.tg-deck summary b{min-width:48px}
+.tg-body{padding:5px 9px 10px}
+.tg-patterns{display:grid;grid-template-columns:1fr 1fr}
+.tg-fold summary span{font-size:11px}
+}
 </style></head><body><header><div class="top"><div class="brand"><div class="logo">✦</div><div><h1>이사장이 너무해!</h1><div class="sub">LUCK BE A TRAINER / PROTOTYPE 0.27 · ENDLESS</div></div></div><div class="toolbar"><div class="motion-toolbar"><label for="motionSpeed">연출</label><select id="motionSpeed" aria-label="연출 속도"><option value="1">보통 ×1</option><option value="2">빠르게 ×2</option><option value="0">즉시 결과</option><option value="auto">기기 설정 따름</option></select></div><div class="sound-toolbar" role="group" aria-label="효과음 설정"><button class="btn sound-mute" id="soundMute" type="button" aria-label="효과음 음소거" aria-pressed="false" title="효과음 끄기">🔈</button><label for="soundVolume">효과음</label><input type="range" id="soundVolume" min="0" max="100" step="5" value="20" aria-label="효과음 음량"><output id="soundValue" for="soundVolume">20%</output></div><button class="btn" id="guide">게임 방법</button><button class="btn" id="codex">심볼 도감 128</button><button class="btn" id="reset">새 육성</button></div></div></header><div class="layout"><main class="main"><section class="panel" id="status"></section><section class="panel"><div class="heading"><div class="board-title"><h2>트레이닝 보드</h2><span class="muted">5열 × 4행 · 특기 일치 ×2</span></div><div class="actions" id="actions"></div></div><div class="board-stage" id="boardStage"><div class="board" id="board"></div><div class="fx-layer" id="fxLayer" aria-hidden="true"></div><div class="showcase" id="showcase" hidden></div></div><div class="combo-bar"><div class="combo-count" id="comboCount">0 <small>COMBO</small></div><div id="comboLabel">시너지 효과가 발동하면 콤보가 누적됩니다.</div><span class="combo-best" id="comboBest">BEST 0</span></div><div class="anim-status" aria-live="polite"><span class="anim-stage" id="animStage">READY</span><span class="anim-message" id="animMessage">훈련을 시작하면 심볼 효과가 순서대로 발동합니다.</span><button class="btn" id="skipMotion" hidden>연출 건너뛰기</button></div></section><section class="panel" id="raceInfo" hidden></section><dialog id="pickWindow" class="modal" aria-label="훈련 결과 및 선택"><button id="inspectBoard" class="btn" autofocus>보드 보기 ×</button><div id="draft"></div></dialog><div class="footer">비공식 팬 게임 기획 검증용 · 브라우저 로컬 저장</div></main><aside class="side"><section class="panel" id="deck"></section><section class="panel" id="skills"></section><section class="panel" id="relics"></section><section class="panel" id="logs"></section></aside></div><dialog id="modal" class="modal"><div class="heading"><h2 id="modalTitle"></h2><button class="btn" id="closeModal">닫기 ×</button></div><div id="modalBody"></div></dialog><script>
 window.lbtBootComplete=false;
 window.lbtBootError=function(err){var p=document.getElementById('status');if(!p)return; p.replaceChildren();var msg=document.createElement('p');msg.textContent='게임 시작 오류: '+String(err&&err.message||err||'스크립트를 불러오지 못했습니다.');p.append(msg);var tip=document.createElement('p');tip.textContent='기존 저장을 지우지 말고 Ctrl+F5로 새로고침해 주세요.';p.append(tip);};
 window.addEventListener('error',function(e){if(!window.lbtBootComplete)window.lbtBootError(e.error||e.message||'게임 파일 로딩 실패');},true);
-</script><script src="game.js?v=027"></script><script src="sfx.js?v=025"></script><script src="symbols.js?v=025"></script><script src="ui.js?v=027"></script></body></html>
+</script><script src="game.js?v=027"></script><script src="sfx.js?v=025"></script><script src="symbols.js?v=025"></script><script src="ui.js?v=0271"></script></body></html>
 

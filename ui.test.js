@@ -16,7 +16,7 @@ let race=boot({...s,race:null});assert.equal(race.state.race,0);assert.deepEqual
 for(const broken of [{...s,stats:null},{...s,deck:null},{...s,phase:'unknown'}]){let b=boot(broken);assert.equal(b.state.turn,0);assert.equal(b.store.get(key),JSON.stringify(broken));assert.equal(b.store.get(key+'_recovery_backup'),JSON.stringify(broken));assert(b.notice.includes('백업'));}
 let invalid=boot(undefined,'{broken');assert.equal(invalid.store.get(key+'_recovery_backup'),'{broken');
 for(let seed=1;seed<=12;seed++){let s=g.newGame(seed*2191);while(s.turn<84&&s.phase!=='lost'){if(s.phase==='won'){boot(s);g.continueEndless(s);continue;}if(s.phase==='relic'){boot(s);g.chooseRelic(s,s.relChoices[0]);}g.spin(s);boot(s);g.chooseSymbol(s,s.choices[0]);if(s.phase==='race'){boot(s);g.runRace(s);}}boot(s);}
-assert(html.includes('game.js?v=027'));assert(html.includes('ui.js?v=027'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
+assert(html.includes('game.js?v=027'));assert(html.includes('ui.js?v=0271'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
 
 
 let legacyResearch=g.newGame(9);delete legacyResearch.research;delete legacyResearch.researchGain;assert.equal(boot(legacyResearch).state.research,0);
@@ -85,4 +85,19 @@ console.log('Audio controls: lazy creation, default volume, mute persistence, re
  const schedule=resumed.el('modalBody').innerHTML;
  assert(schedule.includes('30,000')&&schedule.includes('36,000')&&schedule.includes('50,000'));
  console.log('URA dialog, loaded targets, and roadmap passed');
+}
+{
+ const {el,context}=boot(g.newGame(27));
+ const before=vm.runInContext('JSON.stringify(s)',context);
+ el('guide').onclick();
+ const body=el('modalBody').innerHTML;
+ assert.equal(el('modal').open,true);
+ assert.equal((body.match(/class="tg-deck"/g)||[]).length,5);
+ assert.equal((body.match(/class="tg-grid"/g)||[]).length,4);
+ for(const word of ['스피드','스태미나','파워','근성','지능','오구리 캡','×6.25','젠틸돈나','재기','200 RP','×6','무한 모드','덱 편집']) assert(body.includes(word),word);
+ assert(!/undefined|NaN|임시 이모지/.test(body));
+ el('closeModal').onclick();
+ assert(!el('modal').open);
+ assert.equal(before,vm.runInContext('JSON.stringify(s)',context));
+ console.log('Trainer guide content, modal and game state passed');
 }
