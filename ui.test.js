@@ -16,7 +16,7 @@ let race=boot({...s,race:null});assert.equal(race.state.race,0);assert.deepEqual
 for(const broken of [{...s,stats:null},{...s,deck:null},{...s,phase:'unknown'}]){let b=boot(broken);assert.equal(b.state.turn,0);assert.equal(b.store.get(key),JSON.stringify(broken));assert.equal(b.store.get(key+'_recovery_backup'),JSON.stringify(broken));assert(b.notice.includes('백업'));}
 let invalid=boot(undefined,'{broken');assert.equal(invalid.store.get(key+'_recovery_backup'),'{broken');
 for(let seed=1;seed<=12;seed++){let s=g.newGame(seed*2191);while(s.turn<84&&s.phase!=='lost'){if(s.phase==='won'){boot(s);g.continueEndless(s);continue;}if(s.phase==='relic'){boot(s);g.chooseRelic(s,s.relChoices[0]);}g.spin(s);boot(s);g.chooseSymbol(s,s.choices[0]);if(s.phase==='race'){boot(s);g.runRace(s);}}boot(s);}
-assert(html.includes('game.js?v=027'));assert(html.includes('ui.js?v=029'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
+assert(html.includes('game.js?v=027'));assert(html.includes('ui.js?v=0291'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
 
 
 let legacyResearch=g.newGame(9);delete legacyResearch.research;delete legacyResearch.researchGain;assert.equal(boot(legacyResearch).state.research,0);
@@ -165,4 +165,21 @@ console.log('Audio controls: lazy creation, default volume, mute persistence, re
  assert.equal(effects.length,9);
  assert.equal((html.match(/data:image\/png;base64/g)||[]).length,2);
  console.log('Pixel removal, notice, instant and reduced motion passed');
+}
+{
+ const {context,el}=boot(g.newGame(7));
+ const names=['일반','고급','희귀','초희귀'];
+ for(const d of g.DB){
+  const card=context.choice(d);
+  assert(card.includes('data-rank="'+d.r+'"'));
+  assert(card.includes(names[d.r])&&card.includes('class="affinity"'));
+  assert.equal((card.match(/★/g)||[]).length,d.r);
+ }
+ for(const [rank,label] of names.entries()){
+  const d=g.DB.find(x=>x.r===rank);
+  context.detail(d.id);
+  assert(el('modalBody').innerHTML.includes(label));
+  assert(html.includes('[data-rank="'+rank+'"]{--rim:'));
+ }
+ console.log('All rarity labels, star counts and detail cards passed');
 }
