@@ -16,7 +16,7 @@ let race=boot({...s,race:null});assert.equal(race.state.race,0);assert.deepEqual
 for(const broken of [{...s,stats:null},{...s,deck:null},{...s,phase:'unknown'}]){let b=boot(broken);assert.equal(b.state.turn,0);assert.equal(b.store.get(key),JSON.stringify(broken));assert.equal(b.store.get(key+'_recovery_backup'),JSON.stringify(broken));assert(b.notice.includes('백업'));}
 let invalid=boot(undefined,'{broken');assert.equal(invalid.store.get(key+'_recovery_backup'),'{broken');
 for(let seed=1;seed<=12;seed++){let s=g.newGame(seed*2191);while(s.turn<84&&s.phase!=='lost'){if(s.phase==='won'){boot(s);g.continueEndless(s);continue;}if(s.phase==='relic'){boot(s);g.chooseRelic(s,s.relChoices[0]);}g.spin(s);boot(s);g.chooseSymbol(s,s.choices[0]);if(s.phase==='race'){boot(s);g.runRace(s);}}boot(s);}
-assert(html.includes('game.js?v=027'));assert(html.includes('ui.js?v=0291'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
+assert(html.includes('game.js?v=0292'));assert(html.includes('ui.js?v=0292'));assert(html.includes('sfx.js?v=025'));assert(html.includes('id="soundVolume"'));console.log('UI startup smoke: new games, valid saves, retired IDs, recovery backup, malformed saves and all game phases passed.');
 
 
 let legacyResearch=g.newGame(9);delete legacyResearch.research;delete legacyResearch.researchGain;assert.equal(boot(legacyResearch).state.research,0);
@@ -182,4 +182,16 @@ console.log('Audio controls: lazy creation, default volume, mute persistence, re
   assert(html.includes('[data-rank="'+rank+'"]{--rim:'));
  }
  console.log('All rarity labels, star counts and detail cards passed');
+}
+{
+ const run=g.newGame(29);
+ run.log=['영입: 메지로 팔머','맨해튼 카페 영구 +1'];
+ const view=boot(run);
+ for(const [id,name] of [['STA18','메지로 파머'],['STA14','맨하탄 카페']]){
+  assert.equal(g.D[id].name,name);
+  assert(view.context.choice(g.D[id]).includes(name));
+  assert(view.el('logs').innerHTML.includes(name));
+ }
+ assert.deepEqual(view.state.log,run.log);
+ console.log('Korean names and legacy log display passed');
 }
