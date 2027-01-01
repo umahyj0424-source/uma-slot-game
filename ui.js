@@ -27,7 +27,25 @@ function boardMarkup(state){return ATTR.map((a,c)=>`<div class="lane" style="${a
 function canCut(){
  return !animating && s.remove>0 && s.deck.length>1 && ['ready','draft'].includes(s.phase);
 }
-function cutOne(id){
+// Snapshot the old button position before the deck is redrawn.
+function cutPixels(anchor){
+ if(!anchor||instant()||reduced()||!anchor.getBoundingClientRect||!document.body)return;
+ const rect=anchor.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+ for(let i=0;i<9;i++){
+  const node=document.createElement('span'),label=i===8;
+  node.className=label?'pixel-minus':'pixel-dust';
+  node.setAttribute('aria-hidden','true');
+  if(label)node.textContent='−1';
+  else node.style.background=['#ff6966','#ffcc5e','#fff3ce'][i%3];
+  node.style.left=Math.round(x-(label?15:3))+'px';
+  node.style.top=Math.round(y-(label?10:3))+'px';
+  document.body.append(node);
+  const dx=label?0:(i%4-1.5)*14,dy=label?-32:Math.floor(i/4)*40-22;
+  playFrames(node,[{transform:'translate(0,0)',opacity:1},{transform:`translate(${dx}px,${dy}px)`,opacity:1,offset:.68},{transform:`translate(${dx}px,${dy+(label?-7:8)}px)`,opacity:0}],label?460:300,{easing:'steps(7)'},true);
+ }
+}
+let cutTimer;
+function cutOne(id,anchor){
  if(!removeMode||!canCut())return;
  const x=s.deck.filter(v=>v.id===id).sort((a,b)=>(a.bonus||0)-(b.bonus||0))[0];
  if(!x)return;
@@ -36,6 +54,14 @@ function cutOne(id){
   s.remove--;
   record(s,'제거권 사용: '+D[id].name);
  });
+ const notice=$('cutNotice');
+ notice.textContent=D[id].name+' −1  ·  제거권 '+s.remove+'장 남음';
+ notice.hidden=false;
+ if(typeof setTimeout==='function'){
+  clearTimeout(cutTimer);
+  cutTimer=setTimeout(()=>notice.hidden=true,1400);
+ }
+ cutPixels(anchor);
 }
 function render(){let r=currentRace(s),score=raceScore(s),pct=Math.min(100,score/r[2]*100),final=['lost','won'].includes(s.phase);$('status').innerHTML=`<div class="racehead"><div><div class="sub">${s.endless?'무한 모드':s.turn<=12?'주니어급':s.turn<=30?'클래식급':s.turn<=48?'시니어급':'URA 도전'} · TURN ${s.turn}${s.endless?' / ∞':' / '+CAMPAIGN_TURNS}</div><h2>${s.phase==='won'?'정규 육성 클리어!':s.phase==='lost'?(s.endless?'무한 모드 종료':'육성 종료'):r[0]}</h2><span class="muted">${final?'최종 기록':`목표 레이스까지 ${Math.max(0,r[1]-s.turn)}턴 · 최소 3착`}</span></div><span class="pill">${s.endless?'무한 '+(s.race-CAMPAIGN_STAGES)+'단계 통과':s.race+'/'+CAMPAIGN_STAGES+' 통과'}</span></div><div class="progress"><div style="width:${pct}%"></div></div><div class="spread muted"><span>레이스 준비도 · ${Math.round(score/r[2]*100)}%</span><strong>${fmt(score)} / ${fmt(r[2])}</strong></div><div class="stage-preview"><span>${final?'최종 레이스':'다음 커트라인'} <b>${fmt(final?r[2]:raceAt(s.race+1,s)[2])}</b></span><button class="btn" id="raceRoadmap">레이스 일정</button></div><div class="stats">${ATTR.map((a,i)=>`<div class="stat" style="${attrStyle(i)}"><small>${ICON[i]} ${a}</small><strong>${fmt(s.stats[i])}</strong><em>+${fmt(s.gain[i])}</em></div>`).join('')}</div>${hasResearch(s)||researchOf(s)>0?`<div class="research-status"><div><strong>🔬 연구 Lv.${researchLevel(s)}</strong><small>누적 ${fmt(researchOf(s))} RP · 이번 턴 +${fmt(s.researchGain||0)}</small></div><strong>연구 심볼 ×${researchMultiplier(s)}</strong></div>`:''}`;
 $('raceRoadmap').onclick=showRoadmap;
@@ -66,7 +92,7 @@ const list=$('deck').querySelector('.listbox');
 if(list)list.scrollTop=previousScroll;
 $('removeBtn').onclick=()=>{if(canCut()){removeMode=!removeMode;render()}};
 $('deck').querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>{const x=grouped[b.dataset.deck][0];detail(x.id,x)});
-$('deck').querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>cutOne(b.dataset.cut));
+$('deck').querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>cutOne(b.dataset.cut,b));
 
 $('skills').innerHTML=`<div class="heading"><h2>빙고 스킬 <span class="muted">${s.skills.length}/16</span></h2><button class="btn" id="skillGuide">조건</button></div><div class="chips">${SK.map(a=>{let l=skillLevel(s,a[0]);return `<button class="chip ${l?'':'off'} ${l===5?'evolved':''}" data-skill="${a[0]}" title="${a[2]} · ${a[3]}">${l?'✓ ':''}${skillName(s,a[0])}${l&&SPEED_SKILLS.includes(a[0])?' Lv.'+l:''}</button>`}).join('')}</div>`;
 $('skillGuide').onclick=()=>modal('빙고 스킬 조건',`<p>최초 빙고에서 획득, 실제 스피드 심볼로 재완성하면 강화 경험치 획득(종류당 턴 1회). 누적 3/8/16/28에서 Lv.2/3/4/5. 강화 효과는 다음 훈련부터 적용. 공통 스킬의 추가 강화분은 스피드만 적용. 궁극의 훈련은 모든 열이 각자의 속성 4개로 채워져야 합니다.</p><div class="detail">${SK.map(a=>`<p><strong>${H(s,a[0])?'✓ ':''}${skillName(s,a[0])}</strong> — ${a[2]}<br><small>${a[3]}</small></p>`).join('')}</div>`);
@@ -74,7 +100,7 @@ $('skills').querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{let a=SK.
 $('relics').innerHTML=`<div class="heading"><h2>육성 유물 <span class="muted">${s.relics.length}/${REL.length}</span></h2><button class="btn" id="relicGuide">도감</button></div>${s.relics.length?`<div class="chips">${s.relics.map(id=>{let r=REL.find(x=>x[0]===id);return `<button class="chip" data-owned="${id}">${r[1]}</button>`}).join('')}</div>`:'<div class="emptymsg">목표 레이스 통과 시 획득</div>'}`;$('relicGuide').onclick=()=>modal('유물 도감 · '+REL.length+'종',`<div class="detail">${REL.map(r=>`<p><strong>${R(s,r[0])?'✓ ':''}${r[1]}</strong>${BREAK_RELICS.includes(r[0])?' <small>· 파괴 연계</small>':''}<br>${r[2]}</p>`).join('')}</div>`);$('relics').querySelectorAll('[data-owned]').forEach(b=>b.onclick=()=>{let r=REL.find(x=>x[0]===b.dataset.owned);modal(r[1],`<p>${r[2]}</p>`)});
 $('logs').innerHTML=`<div class="heading"><h2>훈련 기록</h2><span class="muted">최근 100건</span></div><div class="log">${s.log.length?s.log.map(t=>`<div>${t}</div>`).join(''):'첫 훈련을 시작하세요.'}</div>`;$('board').querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>detail(b.dataset.detail,s.deck.find(x=>x.uid===+b.dataset.uid&&x.id===b.dataset.detail)));}
 function showRoadmap(){let start=s.endless?Math.max(0,s.race-5):0,end=s.endless?s.race+7:CAMPAIGN_STAGES+5;let rows=Array.from({length:end-start},(_,i)=>start+i).map(i=>{let r=raceAt(i,s),v=s.raceHistory.find(x=>x.stage===i+1);let prev=i?(s.raceHistory.find(x=>x.stage===i)?.target??raceAt(i-1,s)[2]):0;return `<tr class="${i===s.race&&s.phase!=='won'?'current-stage':''}"><td>${i<CAMPAIGN_STAGES?i+1:'∞ '+(i-CAMPAIGN_STAGES+1)}</td><td>${r[0]}<small> T${r[1]}</small></td><td>${fmt(v?.target??r[2])}<small>${v?'기록 당시 목표':'+'+fmt(r[2]-prev)}</small></td><td>${v?(v.pass?'✓ ':'✕ ')+fmt(v.score):'—'}</td></tr>`;}).join('');modal('레이스 일정 · 커트라인',`<p>정규 72턴 / 12개 레이스 · 이후 무한 6턴 주기. 점수는 거리별 가중 평균입니다.</p><p>${uraClearScore(s)?`URA ${fmt(uraClearScore(s))}점의 50%에서 매 레이스 20% 복리 · 기본 커트라인 이상`:'무한 모드는 기본 커트라인으로 표시됩니다. URA 통과 후 실제 점수의 50%에서 매 레이스 20%씩 복리로 올린 값과 비교해 높은 쪽을 적용합니다.'}</p><div class="roadmap-scroll"><table class="roadmap"><thead><tr><th>단계</th><th>레이스</th><th>목표 / 증가</th><th>기록</th></tr></thead><tbody>${rows}</tbody></table></div>`);}
-function reset(){if(animating)return;if(s.turn>0&&!confirm('현재 육성을 초기화하고 새로 시작할까요?'))return;action(()=>{s=newGame();resetCombo();removeMode=false});}
+function reset(){if(animating)return;if(s.turn>0&&!confirm('현재 육성을 초기화하고 새로 시작할까요?'))return;action(()=>{s=newGame();$('cutNotice').hidden=true;resetCombo();removeMode=false});}
 $('reset').onclick=reset;$('closeModal').onclick=()=>$('modal').close();
 // The guide reads the same names, artwork and effect text as the symbol catalog.
 function trainerGuide(){
@@ -295,6 +321,10 @@ function showSynergy(r){
  board.classList.add('sy-on');
  const src=tileAt(r.from);
  if(src)src.dataset.trigger='발동';
+ if(!instant()&&!reduced()&&$('fxLayer').append){
+  if(r.kind==='연구')burstFX(r.from,'#d1a5ff',6,'star');
+  if(r.kind==='강화'||r.kind==='추가 생산')burstFX(r.from,'#ffe076',5,'star');
+ }
  for(const i of r.targets){
   const el=tileAt(i);
   if(el)el.dataset.effect=r.mark;
@@ -322,7 +352,7 @@ function fxNode(cls,x,y,text){let n=document.createElement('div');n.className=cl
 function playFrames(node,frames,ms,options={},remove=false){if(!node)return;const duration=ms/(Number(motion.value)||1),done=()=>{if(remove)node.remove()};try{if(typeof node.animate==='function'){const a=node.animate(frames,{duration,easing:'cubic-bezier(.2,.7,.25,1)',fill:'forwards',...options});if(a?.finished?.then)a.finished.then(done,done);else setTimeout(done,duration+50);return;}}catch(err){console.warn('Web Animations fallback',err)}const styles=frame=>{for(const [k,v] of Object.entries(frame))if(!['offset','easing','composite'].includes(k))node.style[k]=String(v)};styles(frames[0]);void node.getBoundingClientRect();node.style.transition=`all ${duration}ms ease-out`;requestAnimationFrame(()=>styles(frames[frames.length-1]));setTimeout(()=>{if(!remove)node.style.transition='';done()},duration+50);}
 function fxAnim(node,frames,ms){if(instant()){node.remove();return}playFrames(node,frames,ms,{},true);}
 function linkFX(from,to,color='#e1b34c'){if(instant()||from===to)return;let a=center(from),b=center(to);if(!a||!b)return;let n=fxNode('fx-link',a.x,a.y),len=Math.hypot(b.x-a.x,b.y-a.y),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;n.style.width=len+'px';n.style.setProperty('--fx',color);let tr=`rotate(${ang}deg)`;fxAnim(n,[{transform:tr+' scaleX(0)',opacity:1},{transform:tr+' scaleX(1)',opacity:1,offset:.45},{transform:tr+' scaleX(1)',opacity:0}],430);}
-function burstFX(i,color,n=10,shape='dot'){if(instant())return;let a=center(i);if(!a)return;for(let k=0;k<n;k++){let p=fxNode('fx-particle '+shape,a.x,a.y);p.style.setProperty('--fx',color);let ang=(k/n)*Math.PI*2+0.13,dist=22+(k%4)*9;fxAnim(p,[{transform:'translate(-50%,-50%) scale(.6)',opacity:1},{transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) rotate(${k*57}deg) scale(.15)`,opacity:0}],430+(k%3)*60)}}
+function burstFX(i,color,n=10,shape='dot'){if(instant()||reduced())return;let a=center(i);if(!a)return;for(let k=0;k<n;k++){let p=fxNode('fx-particle '+shape,a.x,a.y);p.style.setProperty('--fx',shape==='shard'?['#ff695c','#ffb134','#fff2ca'][k%3]:color);let ang=(k/n)*Math.PI*2+0.13,dist=22+(k%4)*9;playFrames(p,[{transform:'translate(-50%,-50%) scale(.6)',opacity:1},{transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) rotate(${k*90}deg) scale(.3)`,opacity:0}],250+(k%3)*24,{easing:'steps(6)'},true)}}
 function flyFX(from,to,icon,color){let a=center(from),b=center(to);if(!a||!b||instant())return;let n=fxNode('fx-fly',a.x,a.y);n.innerHTML=icon;n.style.setProperty('--fx',color);fxAnim(n,[{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(${(b.x-a.x)*.5}px,${(b.y-a.y)*.5-18}px) scale(.8)`,opacity:1,offset:.55},{transform:`translate(${b.x-a.x}px,${b.y-a.y}px) scale(.1)`,opacity:0}],400)}
 function spawnFX(i,id){let a=center(i);if(!a)return;let n=fxNode('fx-spawn',a.x,a.y);n.innerHTML=symbolArt(D[id])+' +1';n.style.setProperty('--fx',COLORS[D[id].a]);fxAnim(n,[{transform:'translate(-50%,-20%) scale(.4)',opacity:0},{transform:'translate(-50%,-85%) scale(1.1)',opacity:1,offset:.35},{transform:'translate(-50%,-150%) scale(.9)',opacity:0}],650)}
 function transformFX(i,id){let a=center(i);if(!a)return;burstFX(i,'#a477dc',12,'star');let n=fxNode('fx-transform',a.x,a.y);n.innerHTML=`<span>${symbolArt(D[id])}</span><strong>${D[id].name}</strong><small>다음 턴 변환</small>`;n.style.setProperty('--fx',COLORS[D[id].a]);n.style.width=a.w+'px';fxAnim(n,[{transform:'translate(-50%,-50%) scale(.45) rotateY(90deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotateY(0)',opacity:1,offset:.35},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.8},{transform:'translate(-50%,-50%) scale(.9)',opacity:0}],570)}
@@ -339,4 +369,3 @@ async function animateRace(){if(animating||s.phase!=='race')return;if(!instant()
 try{render();if(startupNotice)setStage('저장 확인',startupNotice);}
 catch(err){console.error('게임 초기 화면 오류',err);const backed=backupSave(rawSave);try{s=newGame();render();setStage('저장 복구 안내','이전 육성 화면을 표시하지 못해 새 육성 화면을 열었습니다. '+(backed?'기존 저장 백업을 보존했습니다. ':'')+String(err.message||err));}catch(fatal){console.error(fatal);window.lbtBootError?.(fatal);}}
 window.lbtBootComplete=true;
-
